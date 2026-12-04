@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#064e3b" />
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#eab308" />
+    </linearGradient>
+    <filter id="shadow3" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base with Glow -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bgGrad3)" filter="url(#shadow3)" />
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="#34d399" stroke-width="1.5" stroke-opacity="0.4" />
+
+  <!-- Shield Crest Background -->
+  <path d="M64 24L94 36V62C94 80 81 96 64 102C47 96 34 80 34 62V36L64 24Z" fill="#064e3b" stroke="url(#shieldGrad)" stroke-width="2.5" filter="url(#shadow3)" />
+
+  <!-- Dynamic Athletic Running Figure in Flight -->
+  <!-- Head -->
+  <circle cx="68" cy="38" r="4.5" fill="#fde047" />
+  <!-- Body & Torso -->
+  <path d="M66 43L59 55L68 62L62 76" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Forward Leg -->
+  <path d="M68 62L76 68L84 64" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Arms In Motion -->
+  <path d="M50 49L59 47L72 52L80 47" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Medical Plus Indicator on Shield Bottom -->
+  <circle cx="64" cy="85" r="9" fill="#022c22" stroke="#34d399" stroke-width="1.5" />
+  <path d="M64 80V90M59 85H69" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" />
+</svg>
+

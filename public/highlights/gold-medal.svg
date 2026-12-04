@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#b45309" />
+      <stop offset="100%" stop-color="#451a03" />
+    </linearGradient>
+    <linearGradient id="ribbonLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+    <linearGradient id="ribbonRight" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+    <linearGradient id="medalFace" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a" />
+      <stop offset="50%" stop-color="#f59e0b" />
+      <stop offset="100%" stop-color="#d97706" />
+    </linearGradient>
+    <linearGradient id="medalInner" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fef9c3" />
+      <stop offset="100%" stop-color="#fbbf24" />
+    </linearGradient>
+    <filter id="shadow4" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base with Glow -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bgGrad4)" filter="url(#shadow4)" />
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-opacity="0.4" />
+
+  <!-- Neck Ribbon -->
+  <path d="M50 20L64 54L38 20Z" fill="url(#ribbonLeft)" filter="url(#shadow4)" />
+  <path d="M78 20L64 54L90 20Z" fill="url(#ribbonRight)" filter="url(#shadow4)" />
+
+  <!-- Medal Hanger Loop -->
+  <rect x="58" y="48" width="12" height="8" rx="2" fill="#ca8a04" stroke="#fef08a" stroke-width="1" />
+
+  <!-- Outer Medal Rim with Bevel -->
+  <circle cx="64" cy="76" r="30" fill="url(#medalFace)" filter="url(#shadow4)" />
+  <!-- Inner Recessed Disc -->
+  <circle cx="64" cy="76" r="24" fill="url(#medalInner)" stroke="#b45309" stroke-width="1.5" />
+
+  <!-- Laurel Wreath Leaves Around Center -->
+  <path d="M48 76C48 83 54 89 64 89C74 89 80 83 80 76" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" />
+  <circle cx="49" cy="72" r="2.5" fill="#ca8a04" />
+  <circle cx="79" cy="72" r="2.5" fill="#ca8a04" />
+  <circle cx="53" cy="83" r="2.5" fill="#ca8a04" />
+  <circle cx="75" cy="83" r="2.5" fill="#ca8a04" />
+
+  <!-- Center Trophy Star (1st Place / Gold Medal) -->
+  <path d="M64 62L67.5 70.5L76.5 71L70 76.5L72 85L64 80.5L56 85L58 76.5L51.5 71L60.5 70.5Z" fill="#b45309" stroke="#fef08a" stroke-width="1" />
+</svg>
+

@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGradISAKOS" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0284c7" />
+      <stop offset="50%" stop-color="#0369a1" />
+      <stop offset="100%" stop-color="#082f49" />
+    </linearGradient>
+
+    <!-- Globe Ring Gradient -->
+    <linearGradient id="globeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="100%" stop-color="#0284c7" />
+    </linearGradient>
+
+    <!-- Bone Anatomical Gradient -->
+    <linearGradient id="boneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#e0f2fe" />
+      <stop offset="100%" stop-color="#7dd3fc" />
+    </linearGradient>
+
+    <!-- Banner Gradient -->
+    <linearGradient id="bannerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0369a1" />
+      <stop offset="50%" stop-color="#0284c7" />
+      <stop offset="100%" stop-color="#0369a1" />
+    </linearGradient>
+
+    <!-- Golden Laurel Gradient -->
+    <linearGradient id="laurelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8" />
+      <stop offset="50%" stop-color="#a5f3fc" />
+      <stop offset="100%" stop-color="#38bdf8" />
+    </linearGradient>
+
+    <!-- Drop Shadows -->
+    <filter id="shadowISAKOS" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3.5" flood-color="#000" flood-opacity="0.3" />
+    </filter>
+    <filter id="glowTip" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="2" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Outer Squircle Container -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bgGradISAKOS)" filter="url(#shadowISAKOS)" />
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-opacity="0.45" />
+
+  <!-- Inner Global Medallion (Symbolizing International Mandate) -->
+  <circle cx="64" cy="50" r="35" fill="#042038" stroke="url(#globeGrad)" stroke-width="2" filter="url(#shadowISAKOS)" />
+  
+  <!-- Latitude & Longitude Wireframe -->
+  <g stroke="#0284c7" stroke-width="1" opacity="0.45" fill="none">
+    <!-- Equator & Latitudes -->
+    <ellipse cx="64" cy="50" rx="35" ry="12" />
+    <ellipse cx="64" cy="40" rx="30" ry="8" />
+    <ellipse cx="64" cy="60" rx="30" ry="8" />
+    <!-- Prime & Meridians -->
+    <line x1="64" y1="15" x2="64" y2="85" />
+    <ellipse cx="64" cy="50" rx="18" ry="35" />
+  </g>
+
+  <!-- Laurel Wreath (International Fellowship Prestige) -->
+  <g fill="url(#laurelGrad)" opacity="0.85">
+    <!-- Left Branch Leaves -->
+    <path d="M33 55 C31 52 32 47 36 48 C37 51 35 54 33 55 Z" />
+    <path d="M35 64 C32 62 32 57 37 57 C38 60 37 63 35 64 Z" />
+    <path d="M40 72 C37 71 36 66 41 65 C43 68 42 71 40 72 Z" />
+    <path d="M48 78 C45 78 43 73 48 71 C50 74 50 77 48 78 Z" />
+    
+    <!-- Right Branch Leaves -->
+    <path d="M95 55 C97 52 96 47 92 48 C91 51 93 54 95 55 Z" />
+    <path d="M93 64 C96 62 96 57 91 57 C90 60 91 63 93 64 Z" />
+    <path d="M88 72 C91 71 92 66 87 65 C85 68 86 71 88 72 Z" />
+    <path d="M80 78 C83 78 85 73 80 71 C78 74 78 77 80 78 Z" />
+  </g>
+
+  <!-- Anatomical Knee Joint Profile (Femur, Cruciate Ligaments, Tibia) -->
+  <g filter="url(#shadowISAKOS)">
+    <!-- Distal Femur (Femoral Condyles & Intercondylar Notch) -->
+    <path d="M49 28 C49 37 45 42 45 46 C45 51 49 53 54 53 C59 53 61 49 64 47 C67 49 69 53 74 53 C79 53 83 51 83 46 C83 42 79 37 79 28" 
+          fill="none" stroke="url(#boneGrad)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+    
+    <!-- Cruciate Ligament Crossed Architecture (ACL & PCL) -->
+    <line x1="58" y1="58" x2="68" y2="48" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" />
+    <line x1="70" y1="58" x2="60" y2="48" stroke="#67e8f9" stroke-width="2" stroke-linecap="round" opacity="0.85" />
+
+    <!-- Tibial Plateau & Tubercle -->
+    <path d="M46 60 C53 58 75 58 82 60 C82 64 80 67 76 70 C71 73 64 74 64 74 C64 74 57 73 52 70 C48 67 46 64 46 60 Z" 
+          fill="url(#boneGrad)" stroke="#bae6fd" stroke-width="1" />
+  </g>
+
+  <!-- Arthroscopic Optical Scope / Laser Precision Portal -->
+  <g transform="translate(64, 52) rotate(-38)" filter="url(#shadowISAKOS)">
+    <!-- Scope Cannula -->
+    <rect x="-3" y="-30" width="6" height="32" rx="3" fill="#082f49" stroke="#38bdf8" stroke-width="1.5" />
+    <line x1="0" y1="-28" x2="0" y2="-4" stroke="#67e8f9" stroke-width="1.5" stroke-linecap="round" />
+    <!-- Fiber-Optic Emitter Tip -->
+    <circle cx="0" cy="4" r="3.5" fill="#22d3ee" filter="url(#glowTip)" />
+    <circle cx="0" cy="4" r="1.5" fill="#ffffff" />
+    <!-- Holographic Targeting Cross/Rings -->
+    <circle cx="0" cy="4" r="7.5" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="2 2" opacity="0.9" />
+  </g>
+
+  <!-- Official Fellowship Plaque Banner -->
+  <g filter="url(#shadowISAKOS)">
+    <!-- Banner Outer Shadow / Glow -->
+    <rect x="20" y="87" width="88" height="25" rx="12.5" fill="url(#bannerGrad)" stroke="#38bdf8" stroke-width="1.5" />
+    
+    <!-- ISAKOS Bold Acronym -->
+    <text x="64" y="99" 
+          text-anchor="middle" 
+          font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" 
+          font-weight="900" 
+          font-size="10.5" 
+          fill="#ffffff" 
+          letter-spacing="1.8">ISAKOS</text>
+
+    <!-- Sub-heading: FELLOWSHIP -->
+    <text x="64" y="108" 
+          text-anchor="middle" 
+          font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" 
+          font-weight="700" 
+          font-size="5" 
+          fill="#7dd3fc" 
+          letter-spacing="1.4">FELLOWSHIP</text>
+  </g>
+</svg>

@@ -1,0 +1,135 @@
+import React from 'react';
+import { GraduationCap, Award, ShieldCheck, Activity } from 'lucide-react';
+
+const iconMap = {
+  GraduationCap,
+  graduationcap: GraduationCap,
+  Activity,
+  activity: Activity,
+  ShieldCheck,
+  shieldcheck: ShieldCheck,
+  Award,
+  award: Award,
+};
+
+const getIconComponent = (icon) => {
+  if (typeof icon === 'function') return icon;
+  if (typeof icon === 'string') {
+    const matched = iconMap[icon] || iconMap[icon.toLowerCase()];
+    if (matched) return matched;
+  }
+  return Award;
+};
+
+const defaultHighlights = [
+  {
+    title: 'MS Orthopaedics',
+    subtitle: 'Father Muller Medical College',
+    badge: 'Post Graduate Specialist',
+    icon: 'GraduationCap',
+    image: '/highlights/ms-ortho.svg',
+  },
+  {
+    title: 'ISAKOS Fellowship',
+    subtitle: 'Arthroscopy & Sports Surgery',
+    badge: 'Subspecialty Accredited',
+    icon: 'Activity',
+    image: '/highlights/isakos.svg',
+  },
+  {
+    title: 'FIFA Diploma',
+    subtitle: 'Football & Sports Medicine',
+    badge: 'Sports Science',
+    icon: 'ShieldCheck',
+    image: '/highlights/fifa.svg',
+  },
+  {
+    title: 'Gold Medal',
+    subtitle: 'Best Surgical Technique, SESKON 2026',
+    badge: 'Best Surgical Technique',
+    icon: 'Award',
+    image: '/highlights/gold-medal.svg',
+  },
+];
+
+// Resolves dedicated high-resolution aspect artwork for each trust credential
+const getAspectImage = (item, idx) => {
+  if (item.image) return item.image;
+  const t = (item.title || '').toLowerCase();
+  const b = (item.badge || '').toLowerCase();
+  const ic = typeof item.icon === 'string' ? item.icon : '';
+
+  if (t.includes('ms ortho') || b.includes('post graduate') || ic === 'GraduationCap' || idx === 0) {
+    return '/highlights/ms-ortho.svg';
+  }
+  if (t.includes('isakos') || t.includes('fellowship') || b.includes('subspecialty') || ic === 'Activity' || idx === 1) {
+    return '/highlights/isakos.svg';
+  }
+  if (t.includes('fifa') || t.includes('sports medicine') || b.includes('sports science') || ic === 'ShieldCheck' || idx === 2) {
+    return '/highlights/fifa.svg';
+  }
+  if (t.includes('gold') || t.includes('medal') || b.includes('surgical technique') || ic === 'Award' || idx === 3) {
+    return '/highlights/gold-medal.svg';
+  }
+  return null;
+};
+
+export const TrustHighlights = ({ highlights = defaultHighlights }) => {
+  const displayItems = highlights && highlights.length > 0 ? highlights : defaultHighlights;
+
+  return (
+    <section id="highlights" className="py-8 sm:py-10 bg-white border-y border-slate-100 scroll-mt-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* 2x2 Grid on Mobile / 4-Column Grid on Desktop */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          {displayItems.map((item, idx) => {
+            const aspectImg = getAspectImage(item, idx);
+            const IconComponent = getIconComponent(item.icon);
+
+            return (
+              <div
+                key={idx}
+                className="group p-3.5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-subtle hover:border-brand-teal/30 hover:shadow-card transition-all duration-300 flex flex-col justify-between"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4">
+                  {/* Distinctive Aspect Graphic Badge Box */}
+                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-subtle group-hover:shadow-card transition-all duration-300 group-hover:scale-105">
+                    {aspectImg ? (
+                      <img
+                        src={aspectImg}
+                        alt={item.title}
+                        className="w-full h-full object-contain select-none"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-white group-hover:bg-brand-teal-light text-brand-navy group-hover:text-brand-teal flex items-center justify-center transition-colors">
+                        <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
+                      </div>
+                    )}
+                  </div>
+
+                  {item.badge && (
+                    <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark border border-brand-teal/20 w-fit max-w-full truncate">
+                      {item.badge}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy tracking-tight mb-1 leading-snug">
+                    {item.title}
+                  </h4>
+                  <p className="text-[11px] sm:text-xs text-brand-muted leading-relaxed">
+                    {item.subtitle}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default TrustHighlights;

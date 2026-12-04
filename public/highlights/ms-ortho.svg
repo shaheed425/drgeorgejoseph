@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e" />
+      <stop offset="100%" stop-color="#042f2e" />
+    </linearGradient>
+    <linearGradient id="capGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#e2e8f0" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#ca8a04" />
+    </linearGradient>
+    <filter id="shadow1" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity="0.25" />
+    </filter>
+  </defs>
+
+  <!-- Squircle Base with Glow -->
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="url(#bgGrad1)" filter="url(#shadow1)" />
+  <rect x="8" y="8" width="112" height="112" rx="28" fill="none" stroke="#2dd4bf" stroke-width="1.5" stroke-opacity="0.4" />
+
+  <!-- Academic Cap Base -->
+  <path d="M64 34L26 52L64 70L102 52L64 34Z" fill="url(#capGrad)" filter="url(#shadow1)" />
+  
+  <!-- Mortarboard Under-skullcap -->
+  <path d="M40 60V74C40 85 50.7 93 64 93C77.3 93 88 85 88 74V60L64 72L40 60Z" fill="#0d9488" fill-opacity="0.9" />
+
+  <!-- Gold Tassel -->
+  <path d="M64 52L86 64V80" fill="none" stroke="url(#goldGrad)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="86" cy="83" r="3.5" fill="url(#goldGrad)" />
+  <circle cx="64" cy="52" r="3" fill="url(#goldGrad)" />
+
+  <!-- Medical Cross Accent in Shield -->
+  <circle cx="64" cy="80" r="10" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.5" />
+  <path d="M64 74V86M58 80H70" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" />
+</svg>
+
