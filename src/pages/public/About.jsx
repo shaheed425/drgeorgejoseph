@@ -41,7 +41,7 @@ export const About = () => {
     <div className="pt-24 pb-20 bg-white">
       <SEO
         title="About Dr. George Joseph | Orthopaedic & Sports Surgery Specialist"
-        description="Learn about Dr. George Joseph (MBBS, MS Orthopaedics, ISAKOS Fellowship, FIFA Diploma), Assistant Professor at MOSC Medical College Hospital."
+        description="Learn about Dr. George Joseph (MBBS, MS Orthopaedics, ISAKOS Fellowship, FIFA Diploma), Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement."
       />
 
       {/* Header Banner */}
@@ -107,13 +107,13 @@ export const About = () => {
                 <div className="p-4 rounded-2xl bg-brand-soft border border-slate-100 space-y-3">
                   <div>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-brand-muted block">
-                      Institutional Faculty Appointment
+                      Clinical Designation
                     </span>
                     <h4 className="text-sm font-heading font-bold text-brand-navy mt-0.5">
-                      {profile.currentRole || 'Assistant Professor, MOSC Medical College, Kochi'}
+                      {profile.currentRole || 'Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement'}
                     </h4>
                     <p className="text-xs text-slate-500 mt-1">
-                      Department of Orthopaedics & Arthroscopy Services
+                      Father Muller Medical College, Mangalore & Concetta Hospital, Kinnigoli
                     </p>
                   </div>
 

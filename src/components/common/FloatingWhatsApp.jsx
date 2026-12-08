@@ -3,6 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import { X, ExternalLink } from 'lucide-react';
 import api from '../../api/client';
 
+const DEFAULT_LINKEDIN_URL =
+  'https://www.linkedin.com/in/george-joseph-396334264?utm_source=share_via&utm_content=profile&utm_medium=member_ios';
+
 export const FloatingWhatsApp = ({
   number = '+919778771606',
   prefill = 'Hello, I would like to enquire about a consultation with Dr. George Joseph at STRIDE.',
@@ -18,8 +21,18 @@ export const FloatingWhatsApp = ({
     staleTime: 5 * 60 * 1000,
   });
 
+  const { data: profile } = useQuery({
+    queryKey: ['publicProfile'],
+    queryFn: async () => {
+      const res = await api.get('/public/profile');
+      return res.data.profile || {};
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const activeNumber = settings?.whatsappNumber || number;
   const activePrefill = settings?.whatsappPrefillMessage || prefill;
+  const linkedinUrl = profile?.socialLinks?.linkedin || DEFAULT_LINKEDIN_URL;
 
   // Format clean number for wa.me link
   const cleanNumber = activeNumber.replace(/[^0-9]/g, '');
@@ -60,6 +73,30 @@ export const FloatingWhatsApp = ({
           </a>
         </div>
       )}
+
+      {/* Floating LinkedIn Button (above WhatsApp) */}
+      <div className="relative group mb-3">
+        <div className="hidden md:block absolute right-16 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-200 whitespace-nowrap bg-slate-900 text-white text-xs font-semibold py-1.5 px-3 rounded-lg shadow-xl">
+          Connect on LinkedIn
+          <div className="absolute right-[-4px] top-1/2 -translate-y-1/2 border-solid border-l-slate-900 border-l-4 border-y-transparent border-y-4 border-r-0" />
+        </div>
+
+        <a
+          href={linkedinUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 bg-white hover:bg-sky-50 text-[#0A66C2] border-2 border-[#0A66C2] rounded-full shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300"
+          aria-label="Visit Dr. George Joseph on LinkedIn"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className="w-5 h-5 fill-[#0A66C2]"
+            aria-hidden="true"
+          >
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+          </svg>
+        </a>
+      </div>
 
       {/* Floating Trigger Button */}
       <div className="relative group">

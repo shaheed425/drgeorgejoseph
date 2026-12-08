@@ -187,7 +187,7 @@ export const BlogDetail = () => {
                 Have questions about this condition?
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                Consult Dr. George Joseph at MOSC Medical College Hospital, Kolenchery.
+                Consult Dr. George Joseph at Father Muller Medical College, Mangalore or Concetta Hospital, Kinnigoli.
               </p>
             </div>
             <Link

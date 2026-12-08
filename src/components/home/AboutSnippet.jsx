@@ -51,7 +51,7 @@ export const AboutSnippet = ({ profile = {} }) => {
                       {profile.name || 'Dr. George Joseph'}
                     </h3>
                     <p className="text-xs text-slate-200 mt-0.5">
-                      {profile.currentRole || 'Assistant Professor • MOSC Medical College Hospital'}
+                      {profile.currentRole || 'Consultant Orthopaedic Surgeon • Sports Injuries & Joint Replacement'}
                     </p>
                   </div>
                 </div>
@@ -70,7 +70,7 @@ export const AboutSnippet = ({ profile = {} }) => {
             </h2>
 
             <p className="text-base sm:text-lg font-medium text-brand-teal-dark mb-4">
-              {profile.currentRole || 'Assistant Professor, Department of Orthopaedics, MOSC Medical College Hospital, Kochi'}
+              {profile.currentRole || 'Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement'}
             </p>
 
             <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-6">

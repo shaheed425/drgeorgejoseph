@@ -128,11 +128,15 @@ export const Services = () => {
                     alt={service.title}
                     loading="lazy"
                     decoding="async"
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src = '/services/other-orthopaedic-services.webp';
+                    }}
                     className="absolute inset-0 w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700 ease-out pointer-events-none"
                   />
 
                   {/* Clinical Navy-Teal Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/95 via-brand-navy/80 to-brand-navy/55 group-hover:from-brand-navy-dark/95 group-hover:via-brand-navy/72 group-hover:to-brand-teal-dark/50 transition-colors duration-300 pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/95 via-brand-navy/65 to-brand-navy/20 group-hover:from-brand-navy-dark/95 group-hover:via-brand-navy/55 group-hover:to-brand-teal-dark/15 transition-colors duration-300 pointer-events-none" />
 
                   <div className="absolute top-0 left-0 right-0 h-1 bg-[#2DD4BF] scale-x-0 group-hover:scale-x-100 transition-transform duration-300 origin-left z-20" />
 

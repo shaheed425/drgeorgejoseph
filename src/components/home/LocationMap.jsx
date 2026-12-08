@@ -1,15 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MapPin, Clock, Phone, Mail, ExternalLink, Navigation } from 'lucide-react';
+import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
 
 export const LocationMap = ({ settings = {} }) => {
-  const address = settings.clinicAddress || 'MOSC Medical College Hospital, Kolenchery, Kochi, Kerala 682311';
+  const [searchParams] = useSearchParams();
+  const [activeId, setActiveId] = useState(CLINIC_LOCATIONS[0].id);
+
+  useEffect(() => {
+    const locParam = searchParams.get('location');
+    if (locParam && CLINIC_LOCATIONS.some((l) => l.id === locParam)) {
+      setActiveId(locParam);
+    }
+  }, [searchParams]);
+
+  const activeLocation =
+    CLINIC_LOCATIONS.find((l) => l.id === activeId) || CLINIC_LOCATIONS[0];
+
   const hours = settings.clinicHours || 'Monday – Saturday: 09:00 AM – 04:00 PM (OPD Consultation)';
-  const phone = settings.contactPhone || '+91 97787 71606';
+  const phone = settings.contactPhone || DEFAULT_CONTACT_PHONE;
   const email = settings.contactEmail || 'contact@strideortho.com';
   const whatsapp = settings.whatsappNumber || '+919778771606';
-  const prefill = settings.whatsappPrefillMessage || 'Hello, I would like to enquire about a consultation with Dr. George Joseph at STRIDE.';
-  const mapUrl = settings.clinicLocationMapUrl || 'https://maps.google.com/?q=MOSC+Medical+College+Hospital+Kolenchery';
-  const embedUrl = settings.clinicEmbedMapUrl || 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3929.351048638318!2d76.4716768!3d9.9878225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b07dfb918db6cb1%3A0x633e8395568fa0db!2sM.O.S.C%20Medical%20College%20Hospital!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin';
+  const prefill =
+    settings.whatsappPrefillMessage ||
+    'Hello, I would like to enquire about a consultation with Dr. George Joseph at STRIDE.';
 
   const cleanWaNumber = whatsapp.replace(/[^0-9]/g, '');
   const waLink = `https://wa.me/${cleanWaNumber}?text=${encodeURIComponent(prefill)}`;
@@ -22,25 +36,51 @@ export const LocationMap = ({ settings = {} }) => {
           <div className="lg:col-span-5 flex flex-col items-start">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-blue-light text-brand-blue text-xs font-bold uppercase tracking-wider mb-3">
               <MapPin className="w-3.5 h-3.5" />
-              <span>Consultation Center</span>
+              <span>Consultation Centers</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-heading font-extrabold text-brand-navy tracking-tight mb-4">
               Visit Dr. George Joseph
             </h2>
-            <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-8">
-              Consultations and surgeries are conducted at MOSC Medical College Hospital, equipped with modern arthroscopy towers, laminar airflow operating theatres, and sports medicine rehabilitation facilities.
+            <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-6">
+              Consultations and surgical care are available across two centers — Father Muller Medical College, Mangalore and Concetta Hospital, Kinnigoli.
             </p>
 
+            {/* Location Switcher Tabs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mb-5">
+              {CLINIC_LOCATIONS.map((loc) => {
+                const isSelected = loc.id === activeLocation.id;
+                return (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    onClick={() => setActiveId(loc.id)}
+                    className={`flex items-start gap-2.5 p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-brand-navy text-white border-brand-navy shadow-card'
+                        : 'bg-brand-soft text-brand-navy border-slate-200/80 hover:border-brand-teal'
+                    }`}
+                  >
+                    <MapPin
+                      className={`w-4 h-4 shrink-0 mt-0.5 ${
+                        isSelected ? 'text-brand-teal-bright' : 'text-brand-teal'
+                      }`}
+                    />
+                    <span className="text-xs font-bold leading-snug">{loc.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="w-full space-y-4 mb-8">
-              {/* Address */}
+              {/* Selected Hospital Address */}
               <div className="flex items-start gap-3.5 p-4 rounded-xl bg-brand-soft border border-slate-200/80">
                 <MapPin className="w-5 h-5 text-brand-teal shrink-0 mt-0.5" />
                 <div>
                   <span className="block text-xs font-bold uppercase tracking-wider text-brand-navy">
-                    Hospital Address
+                    {activeLocation.name}
                   </span>
                   <p className="text-sm text-brand-text font-medium mt-0.5">
-                    {address}
+                    {activeLocation.address}
                   </p>
                 </div>
               </div>
@@ -52,9 +92,7 @@ export const LocationMap = ({ settings = {} }) => {
                   <span className="block text-xs font-bold uppercase tracking-wider text-brand-navy">
                     Outpatient Department Timings
                   </span>
-                  <p className="text-sm text-brand-text font-medium mt-0.5">
-                    {hours}
-                  </p>
+                  <p className="text-sm text-brand-text font-medium mt-0.5">{hours}</p>
                 </div>
               </div>
 
@@ -99,7 +137,7 @@ export const LocationMap = ({ settings = {} }) => {
               </a>
 
               <a
-                href={mapUrl}
+                href={activeLocation.mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-brand-teal text-brand-navy px-4 py-3 rounded-xl text-sm font-semibold transition-all w-full sm:w-auto"
@@ -116,8 +154,9 @@ export const LocationMap = ({ settings = {} }) => {
             <div className="bg-brand-soft p-3 sm:p-4 rounded-3xl border border-slate-200/80 shadow-premium">
               <div className="w-full h-[280px] sm:h-[400px] lg:h-[480px] rounded-2xl overflow-hidden bg-slate-100 relative">
                 <iframe
-                  title="MOSC Medical College Hospital Location Map"
-                  src={embedUrl}
+                  key={activeLocation.id}
+                  title={`${activeLocation.name} Location Map`}
+                  src={activeLocation.embedUrl}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
@@ -136,4 +175,3 @@ export const LocationMap = ({ settings = {} }) => {
 };
 
 export default LocationMap;
-

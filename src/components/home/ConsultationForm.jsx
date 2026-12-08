@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Calendar, Clock, MapPin, Send, CheckCircle2, AlertCircle, Phone, User, Mail } from 'lucide-react';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { CLINIC_LOCATIONS } from '../../config/locations';
 
 const enquirySchema = z.object({
   fullName: z.string().min(2, 'Please enter your full name'),
@@ -22,11 +24,17 @@ const enquirySchema = z.object({
 export const ConsultationForm = ({ isModal = false, onClose }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedEnquiry, setSubmittedEnquiry] = useState(null);
+  const [searchParams] = useSearchParams();
   const { success, error } = useToast();
+
+  const locationParam = searchParams.get('location');
+  const matchedLocation = CLINIC_LOCATIONS.find((loc) => loc.id === locationParam);
+  const defaultLocationName = matchedLocation ? matchedLocation.name : CLINIC_LOCATIONS[0].name;
 
   const {
     register,
     handleSubmit,
+    setValue,
     reset,
     formState: { errors },
   } = useForm({
@@ -35,13 +43,19 @@ export const ConsultationForm = ({ isModal = false, onClose }) => {
       fullName: '',
       phone: '',
       email: '',
-      preferredLocation: 'MOSC Medical College Hospital, Kolenchery',
+      preferredLocation: defaultLocationName,
       preferredDate: '',
       preferredTime: 'Morning (09:00 AM - 01:00 PM)',
       message: '',
       privacyConsent: false,
     },
   });
+
+  useEffect(() => {
+    if (matchedLocation) {
+      setValue('preferredLocation', matchedLocation.name);
+    }
+  }, [matchedLocation, setValue]);
 
   const onSubmit = async (data) => {
     setIsSubmitting(true);
@@ -91,7 +105,7 @@ export const ConsultationForm = ({ isModal = false, onClose }) => {
               Schedule an Orthopaedic Evaluation
             </h3>
             <p className="text-xs sm:text-sm text-brand-muted mt-2 leading-relaxed">
-              Consult with <strong>Dr. George Joseph</strong> (Assistant Professor, MOSC Medical College). Please fill in your contact and timing preferences. Our clinic desk will review the slot and call you to confirm.
+              Consult with <strong>Dr. George Joseph</strong> (Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement). Please fill in your contact and timing preferences. Our clinic desk will review the slot and call you to confirm.
             </p>
           </div>
 
@@ -235,9 +249,11 @@ export const ConsultationForm = ({ isModal = false, onClose }) => {
                     {...register('preferredLocation')}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-brand-soft/50 text-sm text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal/20 transition-all appearance-none"
                   >
-                    <option value="MOSC Medical College Hospital, Kolenchery">
-                      MOSC Medical College Hospital, Kolenchery, Kochi
-                    </option>
+                    {CLINIC_LOCATIONS.map((loc) => (
+                      <option key={loc.id} value={loc.name}>
+                        {loc.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
               </div>

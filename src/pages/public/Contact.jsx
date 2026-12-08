@@ -20,8 +20,8 @@ export const Contact = () => {
   return (
     <div className="pt-24 pb-20 bg-white">
       <SEO
-        title="Consultation & Clinic Location | Dr. George Joseph"
-        description="Schedule an orthopaedic consultation with Dr. George Joseph at MOSC Medical College Hospital, Kolenchery, Kochi. Timings, WhatsApp, and Google Maps."
+        title="Consultation & Clinic Locations | Dr. George Joseph"
+        description="Schedule an orthopaedic consultation with Dr. George Joseph at Father Muller Medical College, Mangalore or Concetta Hospital, Kinnigoli. Timings, WhatsApp, and Google Maps."
       />
 
       {/* Header Banner */}
@@ -60,7 +60,7 @@ export const Contact = () => {
               <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-xs text-slate-600 leading-relaxed">
                 <strong className="block text-brand-navy font-bold mb-1">Emergency Trauma Notice</strong>
-                In situations involving acute open fractures, severe vascular compromise, or acute polytrauma accidents, please proceed immediately to the 24/7 Emergency Medicine & Trauma Department at MOSC Medical College Hospital.
+                In situations involving acute open fractures, severe vascular compromise, or acute polytrauma accidents, please proceed immediately to the nearest 24/7 Emergency Medicine & Trauma Department.
               </div>
             </div>
 

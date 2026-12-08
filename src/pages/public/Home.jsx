@@ -26,8 +26,8 @@ export const Home = () => {
   return (
     <div className="min-h-screen">
       <SEO
-        title="STRIDE — Dr. George Joseph | Orthopaedic & Sports Surgery Specialist"
-        description="Dr. George Joseph (MBBS, MS Ortho, ISAKOS Fellow, FIFA Dip) — Specialised orthopaedic trauma, arthroscopy, joint reconstruction, and sports surgery at MOSC Medical College, Kochi."
+        title="STRIDE — Dr. George Joseph | Consultant Orthopaedic Surgeon"
+        description="Dr. George Joseph (MBBS, MS Ortho, ISAKOS Fellow, FIFA Dip) — Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement at Father Muller Medical College, Mangalore & Concetta Hospital, Kinnigoli."
       />
 
       {/* Hero Section (Preserved) */}

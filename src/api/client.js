@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://drgeorgebackend.vercel.app/api' : '/api'),
+  baseURL: import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://drbackend-one.vercel.app/api' : '/api'),
   withCredentials: true, // Send HttpOnly cookies
   headers: {
     'Content-Type': 'application/json',

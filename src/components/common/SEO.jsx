@@ -3,7 +3,7 @@ import { Helmet } from 'react-helmet-async';
 
 export const SEO = ({
   title = 'STRIDE — Dr. George Joseph | Orthopaedics & Sports Surgery',
-  description = 'Dr. George Joseph (MBBS, MS Ortho, ISAKOS Fellow, FIFA Dip) — Specialised orthopaedic trauma, arthroscopy, joint reconstruction, and sports surgery at MOSC Medical College, Kochi.',
+  description = 'Dr. George Joseph (MBBS, MS Ortho, ISAKOS Fellow, FIFA Dip) — Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement at Father Muller Medical College, Mangalore & Concetta Hospital, Kinnigoli.',
   canonicalUrl = '',
   ogType = 'website',
   ogImage = '/stride-logo.webp',
@@ -16,20 +16,33 @@ export const SEO = ({
     '@context': 'https://schema.org',
     '@type': 'Physician',
     'name': 'Dr. George Joseph',
-    'description': 'Assistant Professor in Orthopaedics, specialist in arthroscopy, sports surgery, and orthopaedic trauma.',
+    'description': 'Consultant Orthopaedic Surgeon and specialist in sports injuries, joint replacement, arthroscopy, and orthopaedic trauma.',
     'medicalSpecialty': ['Orthopedic', 'SportsMedicine'],
-    'affiliation': {
-      '@type': 'Hospital',
-      'name': 'MOSC Medical College Hospital',
-      'address': {
-        '@type': 'PostalAddress',
-        'streetAddress': 'Kolenchery',
-        'addressLocality': 'Kochi',
-        'addressRegion': 'Kerala',
-        'postalCode': '682311',
-        'addressCountry': 'IN',
+    'affiliation': [
+      {
+        '@type': 'Hospital',
+        'name': 'Father Muller Medical College Hospital',
+        'address': {
+          '@type': 'PostalAddress',
+          'streetAddress': 'Kankanady',
+          'addressLocality': 'Mangaluru',
+          'addressRegion': 'Karnataka',
+          'postalCode': '575002',
+          'addressCountry': 'IN',
+        },
       },
-    },
+      {
+        '@type': 'Hospital',
+        'name': 'Concetta Hospital',
+        'address': {
+          '@type': 'PostalAddress',
+          'addressLocality': 'Kinnigoli',
+          'addressRegion': 'Karnataka',
+          'postalCode': '574150',
+          'addressCountry': 'IN',
+        },
+      },
+    ],
     'knowsAbout': [
       'Knee Arthroscopy',
       'ACL Reconstruction',

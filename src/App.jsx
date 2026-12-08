@@ -34,17 +34,31 @@ const ResearchCMS = lazy(() => import('./pages/admin/ResearchCMS'));
 const EnquiryCRM = lazy(() => import('./pages/admin/EnquiryCRM'));
 const SettingsCMS = lazy(() => import('./pages/admin/SettingsCMS'));
 
-// Minimal Suspense Loader
+// Minimal Suspense Loader (for dark Admin Login screen)
 const AdminLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-    <div className="w-8 h-8 border-3 border-brand-teal border-t-transparent rounded-full animate-spin" />
+    <div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
+  </div>
+);
+
+// Light Content Loader for Admin Console routes (matches AdminLayout bg-slate-50)
+const AdminContentLoader = () => (
+  <div className="min-h-[60vh] flex items-center justify-center">
+    <div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
+  </div>
+);
+
+// Light Full-Screen Loader for Admin Layout shell
+const AdminShellLoader = () => (
+  <div className="min-h-screen flex items-center justify-center bg-slate-50">
+    <div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
   </div>
 );
 
 // Minimal Public Route Loader
 const PageLoader = () => (
   <div className="min-h-[60vh] flex items-center justify-center bg-white">
-    <div className="w-8 h-8 border-3 border-brand-teal border-t-transparent rounded-full animate-spin" />
+    <div className="w-8 h-8 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
   </div>
 );
 
@@ -70,7 +84,7 @@ const ProtectedAdminRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
+      <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="w-10 h-10 border-4 border-brand-teal border-t-transparent rounded-full animate-spin" />
       </div>
     );
@@ -118,7 +132,7 @@ export const App = () => {
           path="/dr-portal"
           element={
             <ProtectedAdminRoute>
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminShellLoader />}>
                 <AdminLayout />
               </Suspense>
             </ProtectedAdminRoute>
@@ -128,7 +142,7 @@ export const App = () => {
           <Route
             path="dashboard"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <AdminDashboard />
               </Suspense>
             }
@@ -136,7 +150,7 @@ export const App = () => {
           <Route
             path="enquiries"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <EnquiryCRM />
               </Suspense>
             }
@@ -144,7 +158,7 @@ export const App = () => {
           <Route
             path="profile"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <ProfileCMS />
               </Suspense>
             }
@@ -152,7 +166,7 @@ export const App = () => {
           <Route
             path="services"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <ServicesCMS />
               </Suspense>
             }
@@ -160,7 +174,7 @@ export const App = () => {
           <Route
             path="blogs"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <BlogCMS />
               </Suspense>
             }
@@ -168,7 +182,7 @@ export const App = () => {
           <Route
             path="testimonials"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <TestimonialsCMS />
               </Suspense>
             }
@@ -176,7 +190,7 @@ export const App = () => {
           <Route
             path="gallery"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <GalleryCMS />
               </Suspense>
             }
@@ -184,7 +198,7 @@ export const App = () => {
           <Route
             path="research"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <ResearchCMS />
               </Suspense>
             }
@@ -192,7 +206,7 @@ export const App = () => {
           <Route
             path="settings"
             element={
-              <Suspense fallback={<AdminLoader />}>
+              <Suspense fallback={<AdminContentLoader />}>
                 <SettingsCMS />
               </Suspense>
             }

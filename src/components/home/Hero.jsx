@@ -1,6 +1,63 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, ArrowRight, ShieldCheck, Award } from 'lucide-react';
+import { Calendar, ArrowRight, ShieldCheck } from 'lucide-react';
+
+const FEATURE_BADGES = [
+  {
+    href: '/services/shoulder-arthroscopy',
+    src: '/badge-shoulder-care.webp',
+    label: 'Shoulder Care',
+    imgPosition: 'object-center',
+    hoverBox: 'group-hover:border-cyan-400/50 group-hover:shadow-[0_0_16px_rgba(34,211,238,0.25)]',
+    hoverText: 'group-hover:text-cyan-300',
+  },
+  {
+    href: '/services/knee-arthroscopy',
+    src: '/badge-knee-care.webp',
+    label: 'Knee Care',
+    imgPosition: 'object-center',
+    hoverBox: 'group-hover:border-teal-400/50 group-hover:shadow-[0_0_16px_rgba(45,212,191,0.25)]',
+    hoverText: 'group-hover:text-teal-300',
+  },
+  {
+    href: '/services',
+    src: '/badge-sports-surgeries.webp',
+    label: 'Sports Injuries',
+    imgPosition: 'object-top',
+    hoverBox: 'group-hover:border-teal-400/50 group-hover:shadow-[0_0_16px_rgba(45,212,191,0.25)]',
+    hoverText: 'group-hover:text-teal-300',
+  },
+];
+
+const FeatureBadges = ({ className = '' }) => (
+  <div className={className}>
+    <div className="grid grid-cols-3 divide-x divide-white/15 text-center">
+      {FEATURE_BADGES.map(({ href, src, label, imgPosition, hoverBox, hoverText }) => (
+        <a
+          key={label}
+          href={href}
+          className="flex flex-col items-center gap-2 group px-1 sm:px-2 text-center transition-transform hover:-translate-y-0.5"
+        >
+          <div
+            className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#001e24]/90 border border-white/15 overflow-hidden ${hoverBox} transition-all shadow-md shrink-0`}
+          >
+            <img
+              src={src}
+              alt={label}
+              className={`w-full h-full object-cover ${imgPosition} scale-105 group-hover:scale-110 transition-transform duration-300`}
+              loading="eager"
+            />
+          </div>
+          <span
+            className={`text-[10px] sm:text-xs font-bold text-slate-200 ${hoverText} transition-colors whitespace-nowrap`}
+          >
+            {label}
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+);
 
 export const Hero = () => {
   const handleScrollToConsultation = (e) => {
@@ -15,20 +72,14 @@ export const Hero = () => {
     <section className="relative w-full min-h-[100dvh] flex items-center overflow-hidden bg-[#001e24] select-none pt-24 pb-8 sm:pt-28 sm:pb-12 lg:pt-24 lg:pb-14 isolate">
       {/* 1. Clean High-Resolution Consultation Room Background */}
       <div className="absolute inset-0 w-full h-full -z-20 overflow-hidden pointer-events-none">
-        <picture className="w-full h-full block">
-          <source type="image/webp" media="(min-width: 1920px)" srcSet="/hero-clinic-4k.webp" />
-          <source type="image/webp" media="(min-width: 1024px)" srcSet="/hero-clinic-2k.webp" />
-          <source type="image/webp" srcSet="/hero-clinic-fhd.webp" />
-          <source media="(min-width: 1024px)" srcSet="/hero-clinic-highres-2k.webp" />
-          <img
-            src="/hero-clinic-highres.webp"
-            alt="Dr. George Joseph Orthopaedic Consultation Suite"
-            className="w-full h-full object-cover object-[72%_center] lg:object-center"
-            style={{ filter: 'none', transform: 'none' }}
-            loading="eager"
-            fetchpriority="high"
-          />
-        </picture>
+        <img
+          src="/hero-shoulder-bg.webp"
+          alt="Dr. George Joseph Orthopaedic Consultation Suite with Shoulder Anatomy & Arthroscopy"
+          className="w-full h-full object-cover object-[75%_center] lg:object-center"
+          style={{ filter: 'none', transform: 'none' }}
+          loading="eager"
+          fetchpriority="high"
+        />
       </div>
 
       {/* 2. Seamless Top Navbar Transition */}
@@ -39,21 +90,21 @@ export const Hero = () => {
         className="absolute inset-0 -z-10 pointer-events-none hidden lg:block"
         style={{
           background:
-            'linear-gradient(90deg, rgba(0, 30, 36, 0.96) 0%, rgba(0, 32, 38, 0.88) 45%, rgba(0, 34, 42, 0.65) 75%, rgba(0, 30, 36, 0.85) 100%)',
+            'linear-gradient(90deg, rgba(0, 30, 36, 0.94) 0%, rgba(0, 32, 38, 0.78) 42%, rgba(0, 34, 42, 0.25) 75%, rgba(0, 30, 36, 0.42) 100%)',
         }}
       />
       <div
         className="absolute inset-0 -z-10 pointer-events-none hidden md:block lg:hidden"
         style={{
           background:
-            'linear-gradient(90deg, rgba(0, 26, 32, 0.95) 0%, rgba(0, 30, 36, 0.86) 55%, rgba(0, 34, 42, 0.75) 100%)',
+            'linear-gradient(90deg, rgba(0, 26, 32, 0.92) 0%, rgba(0, 30, 36, 0.72) 55%, rgba(0, 34, 42, 0.35) 100%)',
         }}
       />
       <div
         className="absolute inset-0 -z-10 pointer-events-none block md:hidden"
         style={{
           background:
-            'linear-gradient(180deg, rgba(0, 24, 30, 0.94) 0%, rgba(0, 30, 36, 0.88) 45%, rgba(0, 24, 30, 0.96) 100%)',
+            'linear-gradient(180deg, rgba(0, 24, 30, 0.86) 0%, rgba(0, 30, 36, 0.48) 48%, rgba(0, 24, 30, 0.86) 100%)',
         }}
       />
 
@@ -78,7 +129,7 @@ export const Hero = () => {
                 <span className="text-[#2dd4bf] block mt-0.5">For Every Step Forward.</span>
               </h1>
               <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed max-w-xs mx-auto drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">
-                Expert knee, shoulder & sports injury care.
+                Expert shoulder, knee & sports injury care.
               </p>
             </div>
 
@@ -86,7 +137,7 @@ export const Hero = () => {
             <div className="relative w-full max-w-[310px] sm:max-w-[340px] pt-1 flex flex-col items-center">
               {/* Subtle, minimal decorative teal frame */}
               <div
-                className="absolute left-1/2 w-[84%] max-w-[270px] top-7 bottom-6 border border-[#2dd4bf]/50 shadow-[0_0_18px_rgba(45,212,191,0.15)] pointer-events-none -z-10"
+                className="absolute left-1/2 w-[84%] max-w-[270px] top-7 bottom-14 border border-[#2dd4bf]/50 shadow-[0_0_18px_rgba(45,212,191,0.15)] pointer-events-none -z-10"
                 style={{
                   borderRadius: '70px 45px 70px 25px',
                   transform: 'translateX(-50%) skewX(-6deg) rotate(-2deg)',
@@ -98,9 +149,9 @@ export const Hero = () => {
               {/* Doctor Portrait Image (Natural proportions, transparent) */}
               <div className="relative z-10 w-full aspect-[1024/940] overflow-hidden flex items-end justify-center mx-auto">
                 <picture className="w-full h-full block">
-                  <source type="image/webp" srcSet="/doctor-george-whitecoat-scrub.webp" />
+                  <source type="image/webp" srcSet="/doctor-george-whitecoat-scrub.webp?v=2" />
                   <img
-                    src="/doctor-george-whitecoat-scrub.webp"
+                    src="/doctor-george-whitecoat-scrub.webp?v=2"
                     alt="Dr. George Joseph — Orthopaedic & Sports Surgery Specialist"
                     className="w-full h-full object-contain object-bottom select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.5)]"
                     loading="eager"
@@ -116,8 +167,8 @@ export const Hero = () => {
                   <h3 className="text-base sm:text-lg font-heading font-extrabold text-white leading-tight">
                     Dr. George Joseph
                   </h3>
-                  <p className="text-xs text-teal-300 font-medium mt-0.5">
-                    Orthopaedic & Sports Surgery Specialist
+                  <p className="text-xs text-teal-300 font-medium mt-0.5 leading-snug">
+                    Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement
                   </p>
                 </div>
               </div>
@@ -127,10 +178,6 @@ export const Hero = () => {
                 <div className="h-7 inline-flex items-center gap-1.5 px-3 rounded-full bg-[#001e24]/90 border border-teal-400/40 text-teal-300 text-[11px] font-semibold shadow-sm backdrop-blur-sm">
                   <ShieldCheck className="w-3.5 h-3.5 text-teal-400 shrink-0" />
                   <span>KMC Reg. No. 118857</span>
-                </div>
-                <div className="h-7 inline-flex items-center gap-1.5 px-3 rounded-full bg-[#f59e0b] text-[#001e24] text-[11px] font-extrabold shadow-sm">
-                  <Award className="w-3.5 h-3.5 text-[#001e24] shrink-0" />
-                  <span>Gold Medalist</span>
                 </div>
               </div>
             </div>
@@ -146,6 +193,9 @@ export const Hero = () => {
                 <span>Book Consultation</span>
               </a>
             </div>
+
+            {/* 6. 3 Bottom Feature Badges (Responsive mobile/tablet) */}
+            <FeatureBadges className="pt-4 border-t border-white/10 w-full max-w-[340px] sm:max-w-md mx-auto" />
           </motion.div>
         </div>
 
@@ -166,14 +216,6 @@ export const Hero = () => {
               transition={{ duration: 0.6, ease: 'easeOut' }}
               className="space-y-4 sm:space-y-5"
             >
-              {/* Eyebrow with horizontal teal accent line */}
-              <div className="flex items-center gap-3">
-                <span className="text-xs sm:text-sm font-bold tracking-[0.2em] text-[#2dd4bf] uppercase">
-                  KNEE & SHOULDER ARTHROSCOPY
-                </span>
-                <span className="w-10 sm:w-14 h-[2px] bg-[#2dd4bf] rounded-full shrink-0" />
-              </div>
-
               {/* Main Headline (2 lines with fluid clamp typography) */}
               <div className="space-y-1">
                 <h1 className="text-[clamp(2rem,3.8vw,3.25rem)] font-heading font-extrabold text-white tracking-tight leading-[1.12] sm:leading-[1.08] drop-shadow-[0_2px_12px_rgba(0,0,0,0.5)]">
@@ -200,7 +242,7 @@ export const Hero = () => {
 
               {/* Subtitle / Description Text */}
               <p className="text-sm sm:text-base text-slate-300 font-normal leading-relaxed max-w-lg drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
-                Advanced knee & shoulder arthroscopy, joint preservation, and sports injury care.
+                Advanced shoulder & knee arthroscopy, joint preservation, and sports injury care.
               </p>
 
               {/* Desktop Action Buttons */}
@@ -223,97 +265,8 @@ export const Hero = () => {
                 </a>
               </div>
 
-              {/* 3 Bottom Feature Badges (Knee, Shoulder, Sports Surgery) */}
-              <div className="pt-4 sm:pt-5 border-t border-white/10 w-full max-w-sm sm:max-w-md mx-0">
-                <div className="grid grid-cols-3 divide-x divide-white/15 text-center">
-                  {/* 1. Knee Care */}
-                  <a
-                    href="/services/knee-arthroscopy"
-                    className="flex flex-col items-center gap-1.5 sm:gap-2 group px-1 sm:px-2 text-center transition-transform hover:-translate-y-0.5"
-                  >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.07] border border-white/15 flex items-center justify-center text-teal-400 group-hover:bg-teal-400/20 group-hover:border-teal-400/40 transition-all shadow-sm shrink-0">
-                      <svg
-                        className="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none stroke-[1.75]"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M9 3v4c0 2-2 3-2 5a3 3 0 0 0 5 2h0a3 3 0 0 0 5-2c0-2-2-3-2-5V3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <path
-                          d="M8 21v-3c0-1.5 1-2.5 4-2.5s4 1 4 2.5v3"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                        <line x1="7" y1="16" x2="17" y2="16" strokeLinecap="round" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <span className="text-[10px] sm:text-xs font-bold text-slate-200 group-hover:text-teal-300 transition-colors whitespace-nowrap">
-                        Knee Care
-                      </span>
-                      <span className="text-[9px] text-teal-300/80 font-medium hidden sm:block">
-                        Arthroscopy
-                      </span>
-                    </div>
-                  </a>
-
-                  {/* 2. Shoulder Care */}
-                  <a
-                    href="/services/shoulder-arthroscopy"
-                    className="flex flex-col items-center gap-1.5 sm:gap-2 group px-1 sm:px-2 text-center transition-transform hover:-translate-y-0.5"
-                  >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.07] border border-white/15 flex items-center justify-center text-cyan-400 group-hover:bg-cyan-400/20 group-hover:border-cyan-400/40 transition-all shadow-sm shrink-0">
-                      <svg
-                        className="w-4 h-4 sm:w-5 sm:h-5 stroke-current fill-none stroke-[1.75]"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path d="M19 4L15 8" strokeLinecap="round" />
-                        <circle cx="17" cy="6" r="3" />
-                        <path d="M13 10L6 17" strokeLinecap="round" />
-                        <path d="M4 19l2 2" strokeLinecap="round" />
-                        <circle cx="5" cy="20" r="1.5" fill="currentColor" />
-                        <path d="M14 6l4 4" strokeLinecap="round" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <span className="text-[10px] sm:text-xs font-bold text-slate-200 group-hover:text-cyan-300 transition-colors whitespace-nowrap">
-                        Shoulder Care
-                      </span>
-                      <span className="text-[9px] text-cyan-300/80 font-medium hidden sm:block">
-                        Arthroscopy
-                      </span>
-                    </div>
-                  </a>
-
-                  {/* 3. Sports Surgery */}
-                  <a
-                    href="/services"
-                    className="flex flex-col items-center gap-1.5 sm:gap-2 group px-1 sm:px-2 text-center transition-transform hover:-translate-y-0.5"
-                  >
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/[0.07] border border-white/15 flex items-center justify-center text-teal-400 group-hover:bg-teal-400/20 group-hover:border-teal-400/40 transition-all shadow-sm shrink-0">
-                      <svg
-                        className="w-4 h-4 sm:w-5 sm:h-5 fill-current"
-                        viewBox="0 0 24 24"
-                        aria-hidden="true"
-                      >
-                        <path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7" />
-                      </svg>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <span className="text-[10px] sm:text-xs font-bold text-slate-200 group-hover:text-teal-300 transition-colors whitespace-nowrap">
-                        Sports Surgery
-                      </span>
-                      <span className="text-[9px] text-slate-400 hidden sm:block">
-                        Preservation
-                      </span>
-                    </div>
-                  </a>
-                </div>
-              </div>
+              {/* 3 Bottom Feature Badges (Shoulder Care, Knee Care, Sports Injuries) */}
+              <FeatureBadges className="pt-4 sm:pt-5 border-t border-white/10 w-full max-w-sm sm:max-w-md mx-0" />
             </motion.div>
           </div>
 
@@ -328,21 +281,7 @@ export const Hero = () => {
               transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
               className="relative w-full flex flex-col items-center"
             >
-              {/* 1. Credential Badges: Centered along vertical axis */}
-              <div className="flex items-center justify-center gap-3 w-full mb-5 z-20">
-                {/* KMC Registration Badge */}
-                <div className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#001e24]/90 border border-teal-400/40 text-teal-300 text-xs font-semibold shadow-md backdrop-blur-sm">
-                  <ShieldCheck className="w-3.5 h-3.5 text-teal-400 shrink-0" />
-                  <span>KMC Registration No. 118857</span>
-                </div>
-                {/* Gold Medalist Badge */}
-                <div className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#f59e0b] text-[#001e24] text-xs font-extrabold shadow-md">
-                  <Award className="w-3.5 h-3.5 text-[#001e24] shrink-0" />
-                  <span>Gold Medalist</span>
-                </div>
-              </div>
-
-              {/* 2. Doctor Portrait Area with Premium Asymmetric Rounded Frame */}
+              {/* 1. Doctor Portrait Area with Premium Asymmetric Rounded Frame */}
               <div className="relative w-full flex items-end justify-center">
                 {/* Asymmetric Rounded Frame: border-radius: 100px 65px 100px 35px, transform: skewX(-8deg) rotate(-3deg) */}
                 <div
@@ -358,10 +297,10 @@ export const Hero = () => {
                 {/* High-Resolution Transparent Doctor Portrait */}
                 <div className="relative z-10 w-full max-w-[390px] xl:max-w-[420px] aspect-[1024/940] overflow-hidden flex items-end justify-center mx-auto">
                   <picture className="w-full h-full block">
-                    <source type="image/webp" srcSet="/doctor-george-whitecoat-scrub.webp" />
+                    <source type="image/webp" srcSet="/doctor-george-whitecoat-scrub.webp?v=2" />
                     <img
-                      src="/doctor-george-whitecoat-scrub.png"
-                      alt="Dr. George Joseph — Lead Knee & Shoulder Specialist"
+                      src="/doctor-george-whitecoat-scrub.webp?v=2"
+                      alt="Dr. George Joseph — Orthopaedic & Sports Surgery Specialist"
                       className="w-full h-full object-contain object-bottom select-none drop-shadow-[0_15px_30px_rgba(0,0,0,0.55)]"
                       loading="eager"
                       fetchpriority="high"
@@ -376,14 +315,11 @@ export const Hero = () => {
                 <div className="w-full max-w-[430px] xl:max-w-[460px] rounded-[24px] p-4 sm:p-5 bg-[#001e24]/95 backdrop-blur-md border border-[#2dd4bf]/40 shadow-[0_8px_32px_rgba(0,0,0,0.65)] text-white hover:border-[#2dd4bf]/60 transition-all duration-300">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <span className="text-[10px] xl:text-[11px] uppercase font-bold tracking-wider text-teal-400 block truncate">
-                        LEAD KNEE & SHOULDER SPECIALIST
-                      </span>
-                      <h3 className="text-xl xl:text-2xl font-heading font-extrabold text-white leading-tight truncate mt-0.5">
+                      <h3 className="text-xl xl:text-2xl font-heading font-extrabold text-white leading-tight truncate">
                         Dr. George Joseph
                       </h3>
-                      <p className="text-xs text-slate-300 font-medium mt-1 line-clamp-1">
-                        Assistant Professor, Orthopaedics & Sports Surgery
+                      <p className="text-xs text-slate-300 font-medium mt-1 leading-snug">
+                        Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement
                       </p>
                     </div>
 
@@ -402,9 +338,15 @@ export const Hero = () => {
                   {/* Clean Subspecialty Row */}
                   <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2 sm:gap-2.5 text-xs text-slate-300">
                     <span className="font-semibold text-teal-200 truncate">ISAKOS Fellow • Sports Surgery</span>
-                    <span className="text-white/20 select-none">•</span>
-                    <span className="text-slate-300 font-medium truncate">MOSC Medical College</span>
                   </div>
+                </div>
+              </div>
+
+              {/* 3. Credential Badge: Centered below photo & info card */}
+              <div className="flex items-center justify-center gap-3 w-full mt-3.5 z-20">
+                <div className="h-8 inline-flex items-center gap-1.5 px-3.5 rounded-full bg-[#001e24]/90 border border-teal-400/40 text-teal-300 text-xs font-semibold shadow-md backdrop-blur-sm">
+                  <ShieldCheck className="w-3.5 h-3.5 text-teal-400 shrink-0" />
+                  <span>KMC Registration No. 118857</span>
                 </div>
               </div>
 

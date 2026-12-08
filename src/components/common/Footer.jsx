@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 import StrideLogo from './StrideLogo';
+import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
 
 const navLinks = [
   { name: 'About Doctor', path: '/about' },
@@ -31,9 +32,8 @@ export const Footer = () => {
   });
 
   const tagline = settings?.tagline || 'Guided care for every step forward.';
-  const address = settings?.clinicAddress || 'MOSC Medical College Hospital, Kolenchery, Kochi, Kerala 682311';
   const hours = settings?.clinicHours || 'Mon – Sat: 09:00 AM – 04:00 PM';
-  const phone = settings?.contactPhone || '+91 97787 71606';
+  const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
   const email = settings?.contactEmail || 'contact@strideortho.com';
   const defaultDescription =
     'Specialised orthopaedic trauma, arthroscopy, and sports surgery focused on joint preservation, biomechanical restoration, and patient-centered functional recovery.';
@@ -109,9 +109,22 @@ export const Footer = () => {
                   </div>
                   <div>
                     <span className="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">
-                      Hospital Location
+                      Consultation Locations
                     </span>
-                    <p className="text-slate-200 leading-snug">{address}</p>
+                    <ul className="space-y-1 mt-0.5">
+                      {CLINIC_LOCATIONS.map((loc) => (
+                        <li key={loc.id}>
+                          <a
+                            href={loc.mapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-slate-200 hover:text-[#2DD4BF] leading-snug transition-colors block"
+                          >
+                            {loc.name}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
 

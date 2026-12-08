@@ -77,6 +77,23 @@ export const ServiceDetail = () => {
 
   const Icon = iconMap[service.icon] || Activity;
 
+  const normalizedConditions = (service.conditionsTreated || [])
+    .map((item) => {
+      if (typeof item === 'string') {
+        return { name: item, description: '' };
+      }
+      if (item && typeof item === 'object') {
+        return {
+          name: item.name || item.title || '',
+          description: item.description || item.writeUp || '',
+        };
+      }
+      return { name: '', description: '' };
+    })
+    .filter((c) => c.name);
+
+  const hasConditionWriteUps = normalizedConditions.some((c) => Boolean(c.description));
+
   return (
     <div className="pt-24 pb-16 bg-white">
       <SEO
@@ -123,6 +140,19 @@ export const ServiceDetail = () => {
       {/* Focused Single-Column Content */}
       <section className="py-10 sm:py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          {/* Service Banner Visual */}
+          <div className="rounded-3xl overflow-hidden border border-slate-200/80 shadow-card bg-slate-100 aspect-[21/9]">
+            <img
+              src={service.imageUrl || `/services/${service.slug}.webp`}
+              alt={service.title}
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = '/services/other-orthopaedic-services.webp';
+              }}
+              className="w-full h-full object-cover object-center"
+            />
+          </div>
+
           {/* Overview */}
           <div>
             <h2 className="text-xl font-heading font-bold text-brand-navy mb-3">
@@ -133,45 +163,97 @@ export const ServiceDetail = () => {
             </p>
           </div>
 
-          {/* Conditions & Treatments Side-by-Side */}
-          {(service.conditionsTreated?.length > 0 || service.treatmentApproaches?.length > 0) && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {service.conditionsTreated?.length > 0 && (
-                <div className="p-6 rounded-2xl bg-brand-soft border border-slate-200/80">
-                  <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-brand-teal" />
-                    <span>Conditions Treated</span>
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {service.conditionsTreated.map((condition, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
-                        <span className="w-1.5 h-1.5 rounded-full bg-brand-teal mt-2 shrink-0" />
-                        <span>{condition}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {/* Conditions & Treatments */}
+          {(normalizedConditions.length > 0 || service.treatmentApproaches?.length > 0) && (
+            hasConditionWriteUps ? (
+              <div className="space-y-6">
+                {normalizedConditions.length > 0 && (
+                  <div className="p-6 sm:p-7 rounded-3xl bg-brand-soft border border-slate-200/80">
+                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-5 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-brand-teal" />
+                      <span>Conditions Treated</span>
+                    </h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {normalizedConditions.map((condition, idx) => (
+                        <div
+                          key={idx}
+                          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-subtle hover:border-brand-teal/40 transition-colors"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <span className="w-2 h-2 rounded-full bg-brand-teal mt-1.5 shrink-0" />
+                            <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
+                              {condition.name}
+                            </h4>
+                          </div>
+                          {condition.description && (
+                            <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-2.5 pl-3 border-l-2 border-brand-teal/30 ml-1">
+                              {condition.description}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
-              {service.treatmentApproaches?.length > 0 && (
-                <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-subtle">
-                  <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
-                    <FileCheck className="w-4 h-4 text-brand-teal" />
-                    <span>Treatment Approach</span>
-                  </h3>
-                  <ul className="space-y-2.5">
-                    {service.treatmentApproaches.map((approach, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
-                        <span className="w-5 h-5 rounded-md bg-brand-teal-light text-brand-teal-dark font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                          {idx + 1}
-                        </span>
-                        <span>{approach}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
+                {service.treatmentApproaches?.length > 0 && (
+                  <div className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 shadow-subtle">
+                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-5 flex items-center gap-2">
+                      <FileCheck className="w-4 h-4 text-brand-teal" />
+                      <span>Treatment Approach</span>
+                    </h3>
+                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                      {service.treatmentApproaches.map((approach, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
+                          <span className="w-5 h-5 rounded-md bg-brand-teal-light text-brand-teal-dark font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <span>{approach}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {normalizedConditions.length > 0 && (
+                  <div className="p-6 rounded-2xl bg-brand-soft border border-slate-200/80">
+                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
+                      <CheckCircle2 className="w-4 h-4 text-brand-teal" />
+                      <span>Conditions Treated</span>
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {normalizedConditions.map((condition, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
+                          <span className="w-1.5 h-1.5 rounded-full bg-brand-teal mt-2 shrink-0" />
+                          <span>{condition.name}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {service.treatmentApproaches?.length > 0 && (
+                  <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-subtle">
+                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
+                      <FileCheck className="w-4 h-4 text-brand-teal" />
+                      <span>Treatment Approach</span>
+                    </h3>
+                    <ul className="space-y-2.5">
+                      {service.treatmentApproaches.map((approach, idx) => (
+                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
+                          <span className="w-5 h-5 rounded-md bg-brand-teal-light text-brand-teal-dark font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
+                            {idx + 1}
+                          </span>
+                          <span>{approach}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )
           )}
 
           {/* Compact FAQs */}
@@ -219,7 +301,7 @@ export const ServiceDetail = () => {
                 Need a consultation for {service.title}?
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 mt-1">
-                Schedule an OPD visit with Dr. George Joseph at MOSC Medical College Hospital.
+                Schedule an OPD visit with Dr. George Joseph at Father Muller Medical College, Mangalore or Concetta Hospital, Kinnigoli.
               </p>
             </div>
             <Link
