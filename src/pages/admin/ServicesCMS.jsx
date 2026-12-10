@@ -35,6 +35,7 @@ export const ServicesCMS = () => {
     shortDescription: '',
     overview: '',
     conditionsTreated: [],
+    conditionsWriteUp: '',
     treatmentApproaches: [],
     patientGuide: '',
     faqs: [],
@@ -46,19 +47,22 @@ export const ServicesCMS = () => {
 
   const normalizeCondition = (item) => {
     if (typeof item === 'string') {
-      return { name: item, description: '' };
+      return { name: item, description: '', imageUrl: '' };
     }
     if (item && typeof item === 'object') {
       return {
         name: item.name || item.title || '',
         description: item.description || item.writeUp || '',
+        imageUrl: item.imageUrl || item.image || '',
       };
     }
-    return { name: '', description: '' };
+    return { name: '', description: '', imageUrl: '' };
   };
 
   const [newConditionName, setNewConditionName] = useState('');
   const [newConditionDesc, setNewConditionDesc] = useState('');
+  const [newConditionImage, setNewConditionImage] = useState('');
+  const [uploadingConditionKey, setUploadingConditionKey] = useState(null);
   const [newApproach, setNewApproach] = useState('');
   const [faqQ, setFaqQ] = useState('');
   const [faqA, setFaqA] = useState('');
@@ -124,12 +128,17 @@ export const ServicesCMS = () => {
     setIsEditing(false);
     setSelectedService(null);
     setUploading(false);
+    setNewConditionName('');
+    setNewConditionDesc('');
+    setNewConditionImage('');
+    setUploadingConditionKey(null);
     setFormData({
       title: '',
       category: 'Arthroscopy',
       shortDescription: '',
       overview: '',
       conditionsTreated: [],
+      conditionsWriteUp: '',
       treatmentApproaches: [],
       patientGuide: '',
       faqs: [],
@@ -149,6 +158,7 @@ export const ServicesCMS = () => {
       shortDescription: service.shortDescription || '',
       overview: service.overview || '',
       conditionsTreated: (service.conditionsTreated || []).map(normalizeCondition).filter((c) => c.name),
+      conditionsWriteUp: service.conditionsWriteUp || '',
       treatmentApproaches: service.treatmentApproaches || [],
       patientGuide: service.patientGuide || '',
       faqs: service.faqs || [],
@@ -200,9 +210,53 @@ export const ServicesCMS = () => {
     }
   };
 
+  const handleConditionImageUpload = async (e, target) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      error('Please select an image file (JPEG, PNG, WEBP).');
+      return;
+    }
+
+    setUploadingConditionKey(target);
+    try {
+      const optimizedFile = await optimizeImageForUpload(file, 1200, 0.85);
+      const uploadData = new FormData();
+      uploadData.append('file', optimizedFile);
+      uploadData.append('folder', 'stride/services/conditions');
+
+      const res = await api.post('/admin/uploads', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      const uploadedUrl = res.data?.url || res.data?.data?.url;
+      if (!uploadedUrl) {
+        throw new Error('Missing uploaded image URL');
+      }
+
+      if (target === 'new') {
+        setNewConditionImage(uploadedUrl);
+      } else {
+        setFormData((prev) => ({
+          ...prev,
+          conditionsTreated: prev.conditionsTreated.map((item, idx) =>
+            idx === target ? { ...normalizeCondition(item), imageUrl: uploadedUrl } : item
+          ),
+        }));
+      }
+      success('Condition image uploaded.');
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to upload condition image.');
+    } finally {
+      setUploadingConditionKey(null);
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (uploading) {
+    if (uploading || uploadingConditionKey !== null) {
       error('Please wait for the image upload to finish.');
       return;
     }
@@ -408,15 +462,28 @@ export const ServicesCMS = () => {
             </div>
           </div>
 
-          {/* Conditions Treated (with optional short write-ups) */}
+          {/* Conditions Treated (with optional section write-up & per-condition write-ups) */}
           <div className="pt-2 space-y-3">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy">
-                Conditions Treated &amp; Short Write-ups
+                Conditions Treated &amp; Write-up
               </label>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                Add each disease or condition name along with an optional short patient-friendly write-up shown underneath it.
+                Write an overall summary for Conditions Treated and/or add individual conditions with optional short write-ups.
               </p>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                Conditions Treated Write-up (Optional)
+              </label>
+              <textarea
+                rows={4}
+                value={formData.conditionsWriteUp}
+                onChange={(e) => setFormData({ ...formData, conditionsWriteUp: e.target.value })}
+                placeholder="Write a patient-friendly write-up explaining the conditions treated in this specialty..."
+                className="w-full p-3 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+              />
             </div>
 
             {formData.conditionsTreated.length > 0 && (
@@ -471,6 +538,57 @@ export const ServicesCMS = () => {
                         placeholder="Short write-up for this condition (optional)..."
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
                       />
+                      <div className="flex items-center gap-2 pt-0.5">
+                        {normalized.imageUrl && (
+                          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
+                            <img
+                              src={normalized.imageUrl}
+                              alt={normalized.name || 'Condition'}
+                              className="w-full h-full object-cover"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const updated = formData.conditionsTreated.map((item, idx) =>
+                                  idx === i ? { ...normalizeCondition(item), imageUrl: '' } : item
+                                );
+                                setFormData({ ...formData, conditionsTreated: updated });
+                              }}
+                              className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
+                              title="Remove condition image"
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </div>
+                        )}
+                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-[11px] font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
+                          {uploadingConditionKey === i ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
+                          ) : (
+                            <Upload className="w-3.5 h-3.5 text-brand-teal" />
+                          )}
+                          <span>{normalized.imageUrl ? 'Change' : 'Image'}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) => handleConditionImageUpload(e, i)}
+                            className="hidden"
+                            disabled={uploadingConditionKey !== null}
+                          />
+                        </label>
+                        <input
+                          type="text"
+                          value={normalized.imageUrl}
+                          onChange={(e) => {
+                            const updated = formData.conditionsTreated.map((item, idx) =>
+                              idx === i ? { ...normalizeCondition(item), imageUrl: e.target.value } : item
+                            );
+                            setFormData({ ...formData, conditionsTreated: updated });
+                          }}
+                          placeholder="Or paste image URL (optional)..."
+                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                        />
+                      </div>
                     </div>
                   );
                 })}
@@ -497,11 +615,13 @@ export const ServicesCMS = () => {
                           {
                             name: newConditionName.trim(),
                             description: newConditionDesc.trim(),
+                            imageUrl: newConditionImage.trim(),
                           },
                         ],
                       });
                       setNewConditionName('');
                       setNewConditionDesc('');
+                      setNewConditionImage('');
                     }
                   }}
                   className="px-4 py-2 rounded-lg bg-brand-navy hover:bg-brand-navy-dark text-white text-xs font-bold transition-colors shrink-0"
@@ -516,6 +636,47 @@ export const ServicesCMS = () => {
                 placeholder="Optional short write-up describing this condition and care..."
                 className="w-full p-3 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
               />
+              <div className="flex flex-wrap items-center gap-2">
+                {newConditionImage && (
+                  <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
+                    <img
+                      src={newConditionImage}
+                      alt="New condition preview"
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setNewConditionImage('')}
+                      className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
+                      title="Remove image"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                )}
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-xs font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
+                  {uploadingConditionKey === 'new' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
+                  ) : (
+                    <ImageIcon className="w-3.5 h-3.5 text-brand-teal" />
+                  )}
+                  <span>{newConditionImage ? 'Change Condition Image' : 'Upload Condition Image (Optional)'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => handleConditionImageUpload(e, 'new')}
+                    className="hidden"
+                    disabled={uploadingConditionKey !== null}
+                  />
+                </label>
+                <input
+                  type="text"
+                  value={newConditionImage}
+                  onChange={(e) => setNewConditionImage(e.target.value)}
+                  placeholder="Or paste image URL (optional)..."
+                  className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                />
+              </div>
             </div>
           </div>
 

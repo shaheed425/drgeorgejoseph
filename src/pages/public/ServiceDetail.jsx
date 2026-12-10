@@ -19,7 +19,6 @@ import {
   ArrowRight,
   ChevronLeft,
   Calendar,
-  FileCheck,
 } from 'lucide-react';
 
 const iconMap = {
@@ -80,19 +79,20 @@ export const ServiceDetail = () => {
   const normalizedConditions = (service.conditionsTreated || [])
     .map((item) => {
       if (typeof item === 'string') {
-        return { name: item, description: '' };
+        return { name: item, description: '', imageUrl: '' };
       }
       if (item && typeof item === 'object') {
         return {
           name: item.name || item.title || '',
           description: item.description || item.writeUp || '',
+          imageUrl: item.imageUrl || item.image || '',
         };
       }
-      return { name: '', description: '' };
+      return { name: '', description: '', imageUrl: '' };
     })
     .filter((c) => c.name);
 
-  const hasConditionWriteUps = normalizedConditions.some((c) => Boolean(c.description));
+  const hasConditionDetails = normalizedConditions.some((c) => Boolean(c.description || c.imageUrl));
 
   return (
     <div className="pt-24 pb-16 bg-white">
@@ -163,97 +163,68 @@ export const ServiceDetail = () => {
             </p>
           </div>
 
-          {/* Conditions & Treatments */}
-          {(normalizedConditions.length > 0 || service.treatmentApproaches?.length > 0) && (
-            hasConditionWriteUps ? (
-              <div className="space-y-6">
-                {normalizedConditions.length > 0 && (
-                  <div className="p-6 sm:p-7 rounded-3xl bg-brand-soft border border-slate-200/80">
-                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-5 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-brand-teal" />
-                      <span>Conditions Treated</span>
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {normalizedConditions.map((condition, idx) => (
-                        <div
-                          key={idx}
-                          className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-subtle hover:border-brand-teal/40 transition-colors"
-                        >
-                          <div className="flex items-start gap-2.5">
-                            <span className="w-2 h-2 rounded-full bg-brand-teal mt-1.5 shrink-0" />
-                            <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
-                              {condition.name}
-                            </h4>
+          {/* Conditions Treated */}
+          {(service.conditionsWriteUp || normalizedConditions.length > 0) && (
+            <div className="p-6 sm:p-7 rounded-3xl bg-brand-soft border border-slate-200/80">
+              <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-brand-teal" />
+                <span>Conditions Treated</span>
+              </h3>
+
+              {service.conditionsWriteUp && (
+                <p
+                  className={`text-sm sm:text-base text-brand-text leading-relaxed whitespace-pre-line ${
+                    normalizedConditions.length > 0 ? 'mb-5' : ''
+                  }`}
+                >
+                  {service.conditionsWriteUp}
+                </p>
+              )}
+
+              {normalizedConditions.length > 0 && (
+                hasConditionDetails ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {normalizedConditions.map((condition, idx) => (
+                      <div
+                        key={idx}
+                        className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-subtle hover:border-brand-teal/40 transition-colors"
+                      >
+                        {condition.imageUrl && (
+                          <div className="mb-3.5 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 aspect-[16/10]">
+                            <img
+                              src={condition.imageUrl}
+                              alt={condition.name}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-center"
+                            />
                           </div>
-                          {condition.description && (
-                            <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-2.5 pl-3 border-l-2 border-brand-teal/30 ml-1">
-                              {condition.description}
-                            </p>
-                          )}
+                        )}
+                        <div className="flex items-start gap-2.5">
+                          <span className="w-2 h-2 rounded-full bg-brand-teal mt-1.5 shrink-0" />
+                          <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
+                            {condition.name}
+                          </h4>
                         </div>
-                      ))}
-                    </div>
+                        {condition.description && (
+                          <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-2.5 pl-3 border-l-2 border-brand-teal/30 ml-1">
+                            {condition.description}
+                          </p>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                )}
-
-                {service.treatmentApproaches?.length > 0 && (
-                  <div className="p-6 sm:p-7 rounded-3xl bg-white border border-slate-200/90 shadow-subtle">
-                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-5 flex items-center gap-2">
-                      <FileCheck className="w-4 h-4 text-brand-teal" />
-                      <span>Treatment Approach</span>
-                    </h3>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                      {service.treatmentApproaches.map((approach, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
-                          <span className="w-5 h-5 rounded-md bg-brand-teal-light text-brand-teal-dark font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            {idx + 1}
-                          </span>
-                          <span>{approach}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {normalizedConditions.length > 0 && (
-                  <div className="p-6 rounded-2xl bg-brand-soft border border-slate-200/80">
-                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-brand-teal" />
-                      <span>Conditions Treated</span>
-                    </h3>
-                    <ul className="space-y-2.5">
-                      {normalizedConditions.map((condition, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
-                          <span className="w-1.5 h-1.5 rounded-full bg-brand-teal mt-2 shrink-0" />
-                          <span>{condition.name}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {service.treatmentApproaches?.length > 0 && (
-                  <div className="p-6 rounded-2xl bg-white border border-slate-200/90 shadow-subtle">
-                    <h3 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy mb-4 flex items-center gap-2">
-                      <FileCheck className="w-4 h-4 text-brand-teal" />
-                      <span>Treatment Approach</span>
-                    </h3>
-                    <ul className="space-y-2.5">
-                      {service.treatmentApproaches.map((approach, idx) => (
-                        <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
-                          <span className="w-5 h-5 rounded-md bg-brand-teal-light text-brand-teal-dark font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
-                            {idx + 1}
-                          </span>
-                          <span>{approach}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-              </div>
-            )
+                ) : (
+                  <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                    {normalizedConditions.map((condition, idx) => (
+                      <li key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-brand-text">
+                        <span className="w-1.5 h-1.5 rounded-full bg-brand-teal mt-2 shrink-0" />
+                        <span>{condition.name}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              )}
+            </div>
           )}
 
           {/* Compact FAQs */}
