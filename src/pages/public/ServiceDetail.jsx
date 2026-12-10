@@ -32,6 +32,14 @@ const iconMap = {
   Sparkles,
 };
 
+const SERVICE_DETAIL_IMAGES = {
+  'shoulder-arthroscopy': '/services-page/shoulder-arthroscopy.webp',
+  'knee-arthroscopy': '/services-page/knee-arthroscopy.webp',
+  'sports-injuries': '/services-page/sports-injuries.webp',
+  'joint-replacement': '/services-page/joint-replacement.webp',
+  'hip-and-ankle-arthroscopy': '/services-page/wrist-and-hip-arthroscopy.webp',
+};
+
 export const ServiceDetail = () => {
   const { slug } = useParams();
   const [openFaq, setOpenFaq] = useState(null);
@@ -143,7 +151,7 @@ export const ServiceDetail = () => {
           {/* Service Banner Visual */}
           <div className="rounded-3xl overflow-hidden border border-slate-200/80 shadow-card bg-slate-100 aspect-[21/9]">
             <img
-              src={service.imageUrl || `/services/${service.slug}.webp`}
+              src={SERVICE_DETAIL_IMAGES[service.slug] || service.imageUrl || `/services/${service.slug}.webp`}
               alt={service.title}
               onError={(e) => {
                 e.currentTarget.onerror = null;
