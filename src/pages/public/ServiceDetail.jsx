@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import api from '../../api/client';
 import SEO from '../../components/common/SEO';
 import ConsultationForm from '../../components/home/ConsultationForm';
+import { getServiceCoverImage } from '../../constants/serviceImages';
 import {
   Activity,
   Zap,
@@ -30,14 +31,6 @@ const iconMap = {
   Crosshair,
   HeartPulse,
   Sparkles,
-};
-
-const SERVICE_DETAIL_IMAGES = {
-  'shoulder-arthroscopy': '/services-page/shoulder-arthroscopy.webp',
-  'knee-arthroscopy': '/services-page/knee-arthroscopy.webp',
-  'sports-injuries': '/services-page/sports-injuries.webp',
-  'joint-replacement': '/services-page/joint-replacement.webp',
-  'hip-and-ankle-arthroscopy': '/services-page/wrist-and-hip-arthroscopy.webp',
 };
 
 export const ServiceDetail = () => {
@@ -151,7 +144,7 @@ export const ServiceDetail = () => {
           {/* Service Banner Visual */}
           <div className="rounded-3xl overflow-hidden border border-slate-200/80 shadow-card bg-slate-100 aspect-[21/9]">
             <img
-              src={SERVICE_DETAIL_IMAGES[service.slug] || service.imageUrl || `/services/${service.slug}.webp`}
+              src={getServiceCoverImage(service)}
               alt={service.title}
               onError={(e) => {
                 e.currentTarget.onerror = null;
@@ -181,9 +174,8 @@ export const ServiceDetail = () => {
 
               {service.conditionsWriteUp && (
                 <p
-                  className={`text-sm sm:text-base text-brand-text leading-relaxed whitespace-pre-line ${
-                    normalizedConditions.length > 0 ? 'mb-5' : ''
-                  }`}
+                  className={`text-sm sm:text-base text-brand-text leading-relaxed whitespace-pre-line ${normalizedConditions.length > 0 ? 'mb-5' : ''
+                    }`}
                 >
                   {service.conditionsWriteUp}
                 </p>
@@ -256,9 +248,8 @@ export const ServiceDetail = () => {
                       >
                         <span className="text-xs sm:text-sm">{faq.question}</span>
                         <ChevronDown
-                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                            isOpen ? 'rotate-180 text-brand-teal' : ''
-                          }`}
+                          className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-brand-teal' : ''
+                            }`}
                         />
                       </button>
                       {isOpen && (

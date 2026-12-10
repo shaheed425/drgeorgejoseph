@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import api from '../../api/client';
 import SEO from '../../components/common/SEO';
 import { CardGridSkeleton, SectionEmptyOrError } from '../../components/common/SectionState';
+import { getServiceCoverImage } from '../../constants/serviceImages';
 import {
   Activity,
   Zap,
@@ -114,7 +115,7 @@ export const Services = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filteredServices.map((service) => {
               const Icon = iconMap[service.icon] || Activity;
-              const bgImage = service.imageUrl || `/services/${service.slug}.webp`;
+              const bgImage = getServiceCoverImage(service);
 
               return (
                 <Link

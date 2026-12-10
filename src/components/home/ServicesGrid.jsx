@@ -13,6 +13,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { CardGridSkeleton, SectionEmptyOrError } from '../common/SectionState';
+import { getServiceCoverImage } from '../../constants/serviceImages';
 
 const iconMap = {
   Activity,
@@ -65,7 +66,7 @@ export const ServicesGrid = ({ services = [], isLoading = false, isError = false
         <div className="flex flex-col gap-5 md:grid md:grid-cols-2 lg:grid-cols-4 md:gap-6 pb-4 md:pb-0">
           {services.map((service, idx) => {
             const Icon = iconMap[service.icon] || Activity;
-            const bgImage = service.imageUrl || `/services/${service.slug}.webp`;
+            const bgImage = getServiceCoverImage(service);
 
             return (
               <Link
