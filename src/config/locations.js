@@ -4,8 +4,7 @@ export const CLINIC_LOCATIONS = [
     name: 'Father Muller Medical College, Mangalore',
     shortName: 'Father Muller, Mangalore',
     address: 'Father Muller Medical College Hospital, Kankanady, Mangaluru, Karnataka 575002',
-    mapUrl:
-      'https://maps.google.com/maps/place//data=!4m2!3m1!1s0x3ba35a332a58ed3b:0x789fd619d556f872?entry=s&sa=X&ved=2ahUKEwjp_dr9lrmYAxVa1TgGHSyzL9oQ4kB6BAgfEAA&hl=en',
+    mapUrl: 'https://maps.app.goo.gl/8MfH8VMUzmCRJ88F6?g_st=iw',
     embedUrl:
       'https://maps.google.com/maps?q=Father%20Muller%20Medical%20College%20Hospital%2C%20Mangalore&t=&z=15&ie=UTF8&iwloc=&output=embed',
   },

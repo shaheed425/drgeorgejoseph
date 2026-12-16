@@ -15,6 +15,7 @@ import api from '../../api/client';
 import StrideLogo from './StrideLogo';
 import SearchModal from './SearchModal';
 import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
+import { buildConditionNavAndMap } from '../../data/conditionsGuide';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -31,7 +32,10 @@ export const Navbar = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isApptMenuOpen, setIsApptMenuOpen] = useState(false);
+  const [openCategoryId, setOpenCategoryId] = useState(null);
+  const [openMobileCategoryId, setOpenMobileCategoryId] = useState(null);
   const apptMenuRef = useRef(null);
+  const subNavRef = useRef(null);
   const location = useLocation();
   const isHome = location.pathname === '/';
 
@@ -46,6 +50,7 @@ export const Navbar = () => {
 
   const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
   const telHref = `tel:${phone.replace(/\s+/g, '')}`;
+  const { categories: conditionNavCategories } = buildConditionNavAndMap(settings?.conditionGuides);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -61,17 +66,25 @@ export const Navbar = () => {
     setIsMobileOpen(false);
     setIsSearchOpen(false);
     setIsApptMenuOpen(false);
+    setOpenCategoryId(null);
+    setOpenMobileCategoryId(null);
   }, [location.pathname, location.search]);
 
-  // Close appointment dropdown when clicking outside or pressing Escape
+  // Close dropdowns when clicking outside or pressing Escape
   useEffect(() => {
     const handleOutsideClick = (e) => {
       if (apptMenuRef.current && !apptMenuRef.current.contains(e.target)) {
         setIsApptMenuOpen(false);
       }
+      if (subNavRef.current && !subNavRef.current.contains(e.target)) {
+        setOpenCategoryId(null);
+      }
     };
     const handleEsc = (e) => {
-      if (e.key === 'Escape') setIsApptMenuOpen(false);
+      if (e.key === 'Escape') {
+        setIsApptMenuOpen(false);
+        setOpenCategoryId(null);
+      }
     };
     document.addEventListener('mousedown', handleOutsideClick);
     window.addEventListener('keydown', handleEsc);
@@ -277,6 +290,94 @@ export const Navbar = () => {
             </div>
           </div>
         </div>
+
+        {/* Secondary Clinical Conditions Navigation Bar (Desktop) */}
+        <div
+          ref={subNavRef}
+          className={`hidden lg:block border-t transition-colors duration-300 ${
+            isTransparent
+              ? 'bg-[#033142]/80 backdrop-blur-md border-white/10 mt-3'
+              : 'bg-[#033142] border-white/10 mt-2.5'
+          }`}
+        >
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-center gap-1 xl:gap-3 h-10">
+              {conditionNavCategories.map((cat) => {
+                const isOpen = openCategoryId === cat.id;
+
+                if (cat.to) {
+                  return (
+                    <Link
+                      key={cat.id}
+                      to={cat.to}
+                      onClick={() => setOpenCategoryId(null)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+                    >
+                      {cat.label}
+                    </Link>
+                  );
+                }
+
+                return (
+                  <div
+                    key={cat.id}
+                    className="relative"
+                    onMouseEnter={() => setOpenCategoryId(cat.id)}
+                    onMouseLeave={() => setOpenCategoryId(null)}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenCategoryId(isOpen ? null : cat.id)}
+                      aria-expanded={isOpen}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
+                        isOpen
+                          ? 'bg-brand-teal text-white'
+                          : 'text-slate-100 hover:text-white hover:bg-white/10'
+                      }`}
+                    >
+                      <span>{cat.label}</span>
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isOpen && (
+                      <div className="absolute left-0 top-full pt-1.5 z-50">
+                        <div
+                          className={`rounded-2xl bg-[#07232c] border border-white/15 shadow-2xl p-4 text-white ${
+                            cat.groups.length > 1 ? 'w-[520px] grid grid-cols-2 gap-4' : 'w-64'
+                          }`}
+                        >
+                          {cat.groups.map((group) => (
+                            <div key={group.title} className="space-y-1.5">
+                              <span className="block px-2 text-[10px] font-bold uppercase tracking-wider text-brand-teal-bright">
+                                {group.title}
+                              </span>
+                              <div className="space-y-0.5">
+                                {group.items.map((item) => (
+                                  <Link
+                                    key={item.slug || item.to}
+                                    to={item.to || `/conditions/${item.slug}`}
+                                    onClick={() => setOpenCategoryId(null)}
+                                    className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                                  >
+                                    {item.label}
+                                  </Link>
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </header>
 
       {/* Mobile Drawer Menu / Floating Card from Right */}
@@ -318,6 +419,53 @@ export const Navbar = () => {
                   </NavLink>
                 ))}
               </nav>
+
+              {/* Mobile Condition Categories Accordion */}
+              <div className="pt-4 mt-4 border-t border-white/10 space-y-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-brand-teal-bright block px-2 pb-1">
+                  Conditions &amp; Guides
+                </span>
+                {conditionNavCategories.filter((c) => c.groups).map((cat) => {
+                  const isExpanded = openMobileCategoryId === cat.id;
+                  return (
+                    <div key={cat.id} className="rounded-xl bg-white/[0.04] border border-white/10 overflow-hidden">
+                      <button
+                        type="button"
+                        onClick={() => setOpenMobileCategoryId(isExpanded ? null : cat.id)}
+                        className="w-full flex items-center justify-between px-3.5 py-2.5 text-xs font-semibold text-white"
+                      >
+                        <span>{cat.label}</span>
+                        <ChevronDown
+                          className={`w-3.5 h-3.5 text-brand-teal-bright transition-transform ${
+                            isExpanded ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      {isExpanded && (
+                        <div className="px-3 pb-3 space-y-2.5 border-t border-white/10 pt-2">
+                          {cat.groups.map((group) => (
+                            <div key={group.title} className="space-y-1">
+                              <span className="block px-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                {group.title}
+                              </span>
+                              {group.items.map((item) => (
+                                <Link
+                                  key={item.slug || item.to}
+                                  to={item.to || `/conditions/${item.slug}`}
+                                  onClick={() => setIsMobileOpen(false)}
+                                  className="block px-2 py-1.5 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-white/10"
+                                >
+                                  {item.label}
+                                </Link>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="pt-4 mt-4 border-t border-white/10 space-y-3">

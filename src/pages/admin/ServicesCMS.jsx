@@ -47,21 +47,29 @@ export const ServicesCMS = () => {
 
   const normalizeCondition = (item) => {
     if (typeof item === 'string') {
-      return { name: item, description: '', imageUrl: '' };
+      return { name: item, description: '', images: [] };
     }
     if (item && typeof item === 'object') {
+      const rawImages = [
+        ...(Array.isArray(item.images) ? item.images : []),
+        item.imageUrl || item.image || '',
+      ]
+        .map((u) => String(u || '').trim())
+        .filter(Boolean);
       return {
         name: item.name || item.title || '',
         description: item.description || item.writeUp || '',
-        imageUrl: item.imageUrl || item.image || '',
+        images: [...new Set(rawImages)],
       };
     }
-    return { name: '', description: '', imageUrl: '' };
+    return { name: '', description: '', images: [] };
   };
 
   const [newConditionName, setNewConditionName] = useState('');
   const [newConditionDesc, setNewConditionDesc] = useState('');
-  const [newConditionImage, setNewConditionImage] = useState('');
+  const [newConditionImages, setNewConditionImages] = useState([]);
+  const [newConditionImageUrlInput, setNewConditionImageUrlInput] = useState('');
+  const [editConditionUrlInputs, setEditConditionUrlInputs] = useState({});
   const [uploadingConditionKey, setUploadingConditionKey] = useState(null);
   const [newApproach, setNewApproach] = useState('');
   const [faqQ, setFaqQ] = useState('');
@@ -130,7 +138,9 @@ export const ServicesCMS = () => {
     setUploading(false);
     setNewConditionName('');
     setNewConditionDesc('');
-    setNewConditionImage('');
+    setNewConditionImages([]);
+    setNewConditionImageUrlInput('');
+    setEditConditionUrlInputs({});
     setUploadingConditionKey(null);
     setFormData({
       title: '',
@@ -211,42 +221,56 @@ export const ServicesCMS = () => {
   };
 
   const handleConditionImageUpload = async (e, target) => {
-    const file = e.target.files?.[0];
+    const files = Array.from(e.target.files || []);
     e.target.value = '';
-    if (!file) return;
+    if (files.length === 0) return;
 
-    if (!file.type.startsWith('image/')) {
-      error('Please select an image file (JPEG, PNG, WEBP).');
+    const validFiles = files.filter((f) => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      error('Please select image files (JPEG, PNG, WEBP).');
       return;
     }
 
     setUploadingConditionKey(target);
     try {
-      const optimizedFile = await optimizeImageForUpload(file, 1200, 0.85);
-      const uploadData = new FormData();
-      uploadData.append('file', optimizedFile);
-      uploadData.append('folder', 'stride/services/conditions');
+      const uploadedUrls = [];
+      for (const file of validFiles) {
+        const optimizedFile = await optimizeImageForUpload(file, 1200, 0.85);
+        const uploadData = new FormData();
+        uploadData.append('file', optimizedFile);
+        uploadData.append('folder', 'stride/services/conditions');
 
-      const res = await api.post('/admin/uploads', uploadData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
+        const res = await api.post('/admin/uploads', uploadData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
 
-      const uploadedUrl = res.data?.url || res.data?.data?.url;
-      if (!uploadedUrl) {
+        const uploadedUrl = res.data?.url || res.data?.data?.url;
+        if (uploadedUrl) {
+          uploadedUrls.push(uploadedUrl);
+        }
+      }
+
+      if (uploadedUrls.length === 0) {
         throw new Error('Missing uploaded image URL');
       }
 
       if (target === 'new') {
-        setNewConditionImage(uploadedUrl);
+        setNewConditionImages((prev) => [...new Set([...prev, ...uploadedUrls])]);
       } else {
         setFormData((prev) => ({
           ...prev,
-          conditionsTreated: prev.conditionsTreated.map((item, idx) =>
-            idx === target ? { ...normalizeCondition(item), imageUrl: uploadedUrl } : item
-          ),
+          conditionsTreated: prev.conditionsTreated.map((item, idx) => {
+            if (idx !== target) return item;
+            const norm = normalizeCondition(item);
+            return { ...norm, images: [...new Set([...norm.images, ...uploadedUrls])] };
+          }),
         }));
       }
-      success('Condition image uploaded.');
+      success(
+        uploadedUrls.length > 1
+          ? `${uploadedUrls.length} condition images uploaded.`
+          : 'Condition image uploaded.'
+      );
     } catch (err) {
       error(err.response?.data?.message || 'Failed to upload condition image.');
     } finally {
@@ -538,56 +562,85 @@ export const ServicesCMS = () => {
                         placeholder="Short write-up for this condition (optional)..."
                         className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
                       />
-                      <div className="flex items-center gap-2 pt-0.5">
-                        {normalized.imageUrl && (
-                          <div className="relative w-11 h-11 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                            <img
-                              src={normalized.imageUrl}
-                              alt={normalized.name || 'Condition'}
-                              className="w-full h-full object-cover"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                const updated = formData.conditionsTreated.map((item, idx) =>
-                                  idx === i ? { ...normalizeCondition(item), imageUrl: '' } : item
-                                );
-                                setFormData({ ...formData, conditionsTreated: updated });
-                              }}
-                              className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
-                              title="Remove condition image"
-                            >
-                              <X className="w-2.5 h-2.5" />
-                            </button>
+                      <div className="space-y-2 pt-0.5">
+                        {normalized.images.length > 0 && (
+                          <div className="flex flex-wrap gap-2">
+                            {normalized.images.map((imgUrl, imgIdx) => (
+                              <div
+                                key={`${imgUrl}-${imgIdx}`}
+                                className="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0"
+                              >
+                                <img
+                                  src={imgUrl}
+                                  alt={`${normalized.name || 'Condition'} ${imgIdx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updated = formData.conditionsTreated.map((item, idx) => {
+                                      if (idx !== i) return item;
+                                      const norm = normalizeCondition(item);
+                                      return {
+                                        ...norm,
+                                        images: norm.images.filter((_, k) => k !== imgIdx),
+                                      };
+                                    });
+                                    setFormData({ ...formData, conditionsTreated: updated });
+                                  }}
+                                  className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
+                                  title="Remove image"
+                                >
+                                  <X className="w-2.5 h-2.5" />
+                                </button>
+                              </div>
+                            ))}
                           </div>
                         )}
-                        <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-[11px] font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
-                          {uploadingConditionKey === i ? (
-                            <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
-                          ) : (
-                            <Upload className="w-3.5 h-3.5 text-brand-teal" />
-                          )}
-                          <span>{normalized.imageUrl ? 'Change' : 'Image'}</span>
+                        <div className="flex items-center gap-1.5">
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-[11px] font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
+                            {uploadingConditionKey === i ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
+                            ) : (
+                              <Upload className="w-3.5 h-3.5 text-brand-teal" />
+                            )}
+                            <span>+ Images</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              multiple
+                              onChange={(e) => handleConditionImageUpload(e, i)}
+                              className="hidden"
+                              disabled={uploadingConditionKey !== null}
+                            />
+                          </label>
                           <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => handleConditionImageUpload(e, i)}
-                            className="hidden"
-                            disabled={uploadingConditionKey !== null}
+                            type="text"
+                            value={editConditionUrlInputs[i] || ''}
+                            onChange={(e) =>
+                              setEditConditionUrlInputs((prev) => ({ ...prev, [i]: e.target.value }))
+                            }
+                            placeholder="Paste image URL..."
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
                           />
-                        </label>
-                        <input
-                          type="text"
-                          value={normalized.imageUrl}
-                          onChange={(e) => {
-                            const updated = formData.conditionsTreated.map((item, idx) =>
-                              idx === i ? { ...normalizeCondition(item), imageUrl: e.target.value } : item
-                            );
-                            setFormData({ ...formData, conditionsTreated: updated });
-                          }}
-                          placeholder="Or paste image URL (optional)..."
-                          className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
-                        />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const urlVal = (editConditionUrlInputs[i] || '').trim();
+                              if (!urlVal) return;
+                              const updated = formData.conditionsTreated.map((item, idx) => {
+                                if (idx !== i) return item;
+                                const norm = normalizeCondition(item);
+                                return { ...norm, images: [...new Set([...norm.images, urlVal])] };
+                              });
+                              setFormData({ ...formData, conditionsTreated: updated });
+                              setEditConditionUrlInputs((prev) => ({ ...prev, [i]: '' }));
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-brand-teal hover:text-white text-[11px] font-semibold text-brand-navy transition-colors shrink-0"
+                          >
+                            Add
+                          </button>
+                        </div>
                       </div>
                     </div>
                   );
@@ -608,6 +661,10 @@ export const ServicesCMS = () => {
                   type="button"
                   onClick={() => {
                     if (newConditionName.trim()) {
+                      const extraUrl = newConditionImageUrlInput.trim();
+                      const combinedImages = extraUrl
+                        ? [...new Set([...newConditionImages, extraUrl])]
+                        : newConditionImages;
                       setFormData({
                         ...formData,
                         conditionsTreated: [
@@ -615,13 +672,14 @@ export const ServicesCMS = () => {
                           {
                             name: newConditionName.trim(),
                             description: newConditionDesc.trim(),
-                            imageUrl: newConditionImage.trim(),
+                            images: combinedImages,
                           },
                         ],
                       });
                       setNewConditionName('');
                       setNewConditionDesc('');
-                      setNewConditionImage('');
+                      setNewConditionImages([]);
+                      setNewConditionImageUrlInput('');
                     }
                   }}
                   className="px-4 py-2 rounded-lg bg-brand-navy hover:bg-brand-navy-dark text-white text-xs font-bold transition-colors shrink-0"
@@ -636,46 +694,70 @@ export const ServicesCMS = () => {
                 placeholder="Optional short write-up describing this condition and care..."
                 className="w-full p-3 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
               />
-              <div className="flex flex-wrap items-center gap-2">
-                {newConditionImage && (
-                  <div className="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                    <img
-                      src={newConditionImage}
-                      alt="New condition preview"
-                      className="w-full h-full object-cover"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setNewConditionImage('')}
-                      className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
-                      title="Remove image"
-                    >
-                      <X className="w-2.5 h-2.5" />
-                    </button>
+              <div className="space-y-2">
+                {newConditionImages.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {newConditionImages.map((imgUrl, imgIdx) => (
+                      <div
+                        key={`${imgUrl}-${imgIdx}`}
+                        className="relative w-12 h-12 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0"
+                      >
+                        <img
+                          src={imgUrl}
+                          alt={`New condition preview ${imgIdx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setNewConditionImages((prev) => prev.filter((_, k) => k !== imgIdx))
+                          }
+                          className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
+                          title="Remove image"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-xs font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
-                  {uploadingConditionKey === 'new' ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
-                  ) : (
-                    <ImageIcon className="w-3.5 h-3.5 text-brand-teal" />
-                  )}
-                  <span>{newConditionImage ? 'Change Condition Image' : 'Upload Condition Image (Optional)'}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-slate-200 hover:border-brand-teal/50 text-xs font-semibold text-brand-navy cursor-pointer transition-colors shrink-0">
+                    {uploadingConditionKey === 'new' ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-teal" />
+                    ) : (
+                      <ImageIcon className="w-3.5 h-3.5 text-brand-teal" />
+                    )}
+                    <span>Upload Multiple Images (Optional)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      onChange={(e) => handleConditionImageUpload(e, 'new')}
+                      className="hidden"
+                      disabled={uploadingConditionKey !== null}
+                    />
+                  </label>
                   <input
-                    type="file"
-                    accept="image/*"
-                    onChange={(e) => handleConditionImageUpload(e, 'new')}
-                    className="hidden"
-                    disabled={uploadingConditionKey !== null}
+                    type="text"
+                    value={newConditionImageUrlInput}
+                    onChange={(e) => setNewConditionImageUrlInput(e.target.value)}
+                    placeholder="Or paste image URL & click +..."
+                    className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
                   />
-                </label>
-                <input
-                  type="text"
-                  value={newConditionImage}
-                  onChange={(e) => setNewConditionImage(e.target.value)}
-                  placeholder="Or paste image URL (optional)..."
-                  className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
-                />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = newConditionImageUrlInput.trim();
+                      if (!val) return;
+                      setNewConditionImages((prev) => [...new Set([...prev, val])]);
+                      setNewConditionImageUrlInput('');
+                    }}
+                    className="px-3 py-2 rounded-lg bg-slate-200 hover:bg-brand-teal hover:text-white text-xs font-semibold text-brand-navy transition-colors shrink-0"
+                  >
+                    + Add URL
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -14,6 +14,7 @@ import Home from './pages/public/Home';
 const About = lazy(() => import('./pages/public/About'));
 const Services = lazy(() => import('./pages/public/Services'));
 const ServiceDetail = lazy(() => import('./pages/public/ServiceDetail'));
+const ConditionDetail = lazy(() => import('./pages/public/ConditionDetail'));
 const Research = lazy(() => import('./pages/public/Research'));
 const Blog = lazy(() => import('./pages/public/Blog'));
 const BlogDetail = lazy(() => import('./pages/public/BlogDetail'));
@@ -27,6 +28,7 @@ const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
 const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
 const ProfileCMS = lazy(() => import('./pages/admin/ProfileCMS'));
 const ServicesCMS = lazy(() => import('./pages/admin/ServicesCMS'));
+const ConditionGuidesCMS = lazy(() => import('./pages/admin/ConditionGuidesCMS'));
 const BlogCMS = lazy(() => import('./pages/admin/BlogCMS'));
 const TestimonialsCMS = lazy(() => import('./pages/admin/TestimonialsCMS'));
 const GalleryCMS = lazy(() => import('./pages/admin/GalleryCMS'));
@@ -108,6 +110,7 @@ export const App = () => {
           <Route path="/about" element={<About />} />
           <Route path="/services" element={<Services />} />
           <Route path="/services/:slug" element={<ServiceDetail />} />
+          <Route path="/conditions/:slug" element={<ConditionDetail />} />
           <Route path="/experience" element={<Navigate to="/about" replace />} />
           <Route path="/research" element={<Research />} />
           <Route path="/blog" element={<Blog />} />
@@ -168,6 +171,14 @@ export const App = () => {
             element={
               <Suspense fallback={<AdminContentLoader />}>
                 <ServicesCMS />
+              </Suspense>
+            }
+          />
+          <Route
+            path="condition-guides"
+            element={
+              <Suspense fallback={<AdminContentLoader />}>
+                <ConditionGuidesCMS />
               </Suspense>
             }
           />

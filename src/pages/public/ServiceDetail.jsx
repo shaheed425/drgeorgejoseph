@@ -36,6 +36,7 @@ const iconMap = {
 export const ServiceDetail = () => {
   const { slug } = useParams();
   const [openFaq, setOpenFaq] = useState(null);
+  const [openCondition, setOpenCondition] = useState(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['serviceDetail', slug],
@@ -80,20 +81,28 @@ export const ServiceDetail = () => {
   const normalizedConditions = (service.conditionsTreated || [])
     .map((item) => {
       if (typeof item === 'string') {
-        return { name: item, description: '', imageUrl: '' };
+        return { name: item, description: '', images: [] };
       }
       if (item && typeof item === 'object') {
+        const rawImages = [
+          ...(Array.isArray(item.images) ? item.images : []),
+          item.imageUrl || item.image || '',
+        ]
+          .map((u) => String(u || '').trim())
+          .filter(Boolean);
         return {
           name: item.name || item.title || '',
           description: item.description || item.writeUp || '',
-          imageUrl: item.imageUrl || item.image || '',
+          images: [...new Set(rawImages)],
         };
       }
-      return { name: '', description: '', imageUrl: '' };
+      return { name: '', description: '', images: [] };
     })
     .filter((c) => c.name);
 
-  const hasConditionDetails = normalizedConditions.some((c) => Boolean(c.description || c.imageUrl));
+  const hasConditionDetails = normalizedConditions.some(
+    (c) => Boolean(c.description || c.images.length > 0)
+  );
 
   return (
     <div className="pt-24 pb-16 bg-white">
@@ -183,35 +192,91 @@ export const ServiceDetail = () => {
 
               {normalizedConditions.length > 0 && (
                 hasConditionDetails ? (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {normalizedConditions.map((condition, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-subtle hover:border-brand-teal/40 transition-colors"
-                      >
-                        {condition.imageUrl && (
-                          <div className="mb-3.5 rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 aspect-[16/10]">
-                            <img
-                              src={condition.imageUrl}
-                              alt={condition.name}
-                              loading="lazy"
-                              className="w-full h-full object-cover object-center"
-                            />
-                          </div>
-                        )}
-                        <div className="flex items-start gap-2.5">
-                          <span className="w-2 h-2 rounded-full bg-brand-teal mt-1.5 shrink-0" />
-                          <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
-                            {condition.name}
-                          </h4>
+                  <div className="space-y-3">
+                    {normalizedConditions.map((condition, idx) => {
+                      const isExpanded = openCondition === idx;
+                      const hasExtra = Boolean(condition.description || condition.images.length > 0);
+                      return (
+                        <div
+                          key={idx}
+                          className={`rounded-2xl bg-white border transition-colors shadow-subtle ${
+                            isExpanded ? 'border-brand-teal/50' : 'border-slate-200/80 hover:border-brand-teal/40'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => hasExtra && setOpenCondition(isExpanded ? null : idx)}
+                            className={`w-full text-left p-4 sm:px-5 sm:py-4 flex items-start justify-between gap-3 ${
+                              hasExtra ? 'cursor-pointer' : 'cursor-default'
+                            }`}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-brand-teal shrink-0" />
+                                <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
+                                  {condition.name}
+                                </h4>
+                                {condition.images.length > 0 && (
+                                  <span className="px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark text-[10px] font-bold">
+                                    {condition.images.length}{' '}
+                                    {condition.images.length === 1 ? 'image' : 'images'}
+                                  </span>
+                                )}
+                              </div>
+                              {!isExpanded && condition.description && (
+                                <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-1.5 pl-4 line-clamp-2">
+                                  {condition.description}
+                                </p>
+                              )}
+                            </div>
+
+                            {hasExtra && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-soft text-brand-teal-dark text-[11px] font-bold shrink-0 mt-0.5">
+                                <span>{isExpanded ? 'Hide' : 'Read Details'}</span>
+                                <ChevronDown
+                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                                    isExpanded ? 'rotate-180' : ''
+                                  }`}
+                                />
+                              </span>
+                            )}
+                          </button>
+
+                          {isExpanded && hasExtra && (
+                            <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
+                              {condition.images.length > 0 && (
+                                <div
+                                  className={`grid gap-3 ${
+                                    condition.images.length > 1
+                                      ? 'grid-cols-1 sm:grid-cols-2'
+                                      : 'grid-cols-1 max-w-md'
+                                  }`}
+                                >
+                                  {condition.images.map((imgSrc, imgIdx) => (
+                                    <div
+                                      key={imgIdx}
+                                      className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 aspect-[16/10]"
+                                    >
+                                      <img
+                                        src={imgSrc}
+                                        alt={`${condition.name} ${imgIdx + 1}`}
+                                        loading="lazy"
+                                        className="w-full h-full object-cover object-center"
+                                      />
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                              {condition.description && (
+                                <p className="text-xs sm:text-sm text-brand-text leading-relaxed whitespace-pre-line pl-3 border-l-2 border-brand-teal/40">
+                                  {condition.description}
+                                </p>
+                              )}
+                            </div>
+                          )}
                         </div>
-                        {condition.description && (
-                          <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-2.5 pl-3 border-l-2 border-brand-teal/30 ml-1">
-                            {condition.description}
-                          </p>
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 ) : (
                   <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
