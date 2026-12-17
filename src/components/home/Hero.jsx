@@ -115,7 +115,7 @@ export const Hero = () => {
   useEffect(() => {
     const timer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
-    }, 5000);
+    }, 3000);
     return () => clearInterval(timer);
   }, []);
 
@@ -136,10 +136,11 @@ export const Hero = () => {
             key={slide.src}
             src={slide.src}
             alt={slide.alt}
-            className={`absolute inset-0 w-full h-full object-cover ${slide.imgPosition} brightness-[0.9] lg:brightness-[0.82] contrast-[1.06] transition-all duration-1000 ease-in-out ${
+            className={`absolute inset-0 w-full h-full object-cover ${slide.imgPosition} brightness-[0.9] lg:brightness-[0.82] contrast-[1.06] transition-all duration-700 ease-in-out ${
               idx === activeSlide ? 'opacity-100 scale-100' : 'opacity-0 scale-105'
             }`}
             loading="eager"
+            decoding="async"
             fetchpriority={idx === 0 ? 'high' : 'auto'}
           />
         ))}
@@ -233,7 +234,10 @@ export const Hero = () => {
                   <h3 className="text-base sm:text-lg font-heading font-extrabold text-white leading-tight">
                     Dr. George Joseph
                   </h3>
-                  <p className="text-xs text-teal-300 font-medium mt-0.5 leading-snug">
+                  <p className="text-[11px] text-teal-200 font-semibold mt-0.5 leading-snug">
+                    MS Orthopedics, ISAKOS Fellow and Diploma in Foot Ball Medicine (FIFA)
+                  </p>
+                  <p className="text-[11px] text-slate-300 font-medium mt-1 leading-snug">
                     Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement
                   </p>
                 </div>
@@ -385,14 +389,26 @@ export const Hero = () => {
                     <h3 className="text-xl xl:text-2xl font-heading font-extrabold text-white leading-tight truncate">
                       Dr. George Joseph
                     </h3>
-                    <p className="text-xs text-slate-300 font-medium mt-1 leading-snug">
-                      Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement
+                    <p className="text-xs text-teal-200 font-semibold mt-1 leading-snug">
+                      MS Orthopedics, ISAKOS Fellow and Diploma in Foot Ball Medicine (FIFA)
+                    </p>
+                    <p className="text-[11px] text-slate-300 font-medium mt-1 leading-snug">
+                      Consultant Orthopaedic Surgeon &amp; Specialist in Sports Injuries, Joint Replacement
                     </p>
                   </div>
 
                   {/* Clean Subspecialty Row */}
-                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2 sm:gap-2.5 text-xs text-slate-300">
-                    <span className="font-semibold text-teal-200 truncate">ISAKOS Fellow • Sports Surgery</span>
+                  <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-3 text-xs text-slate-300">
+                    <div className="shrink-0 bg-white rounded-lg px-2 py-1 shadow-sm">
+                      <img
+                        src="/isakos-logo.webp"
+                        alt="ISAKOS — International Society of Arthroscopy, Knee Surgery and Orthopaedic Sports Medicine"
+                        className="h-7 w-auto object-contain"
+                      />
+                    </div>
+                    <span className="font-semibold text-teal-200 leading-snug">
+                      Fellow Of International Society of Arthroscopy, Knee Surgery and Orthopaedic Sports Medicine
+                    </span>
                   </div>
                 </div>
               </div>

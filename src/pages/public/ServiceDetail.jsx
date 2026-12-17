@@ -20,6 +20,7 @@ import {
   ArrowRight,
   ChevronLeft,
   Calendar,
+  X,
 } from 'lucide-react';
 
 const iconMap = {
@@ -33,10 +34,93 @@ const iconMap = {
   Sparkles,
 };
 
+const renderFormattedClinicalText = (rawText) => {
+  if (!rawText) return null;
+  const lines = String(rawText)
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="space-y-2.5">
+      {lines.map((line, idx) => {
+        // Bullet line (•, -, *)
+        if (/^[•\-*]\s*/.test(line)) {
+          const clean = line.replace(/^[•\-*]\s*/, '');
+          const colonIdx = clean.indexOf(':');
+          const hasLabel = colonIdx > 0 && colonIdx < 45;
+          return (
+            <div
+              key={idx}
+              className="flex items-start gap-2.5 pl-3 py-1.5 rounded-xl bg-white/80 border border-slate-200/70 text-xs sm:text-sm text-brand-text leading-relaxed"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-brand-teal mt-2 shrink-0" />
+              <span>
+                {hasLabel ? (
+                  <>
+                    <strong className="font-bold text-brand-navy">
+                      {clean.slice(0, colonIdx + 1)}
+                    </strong>
+                    {clean.slice(colonIdx + 1)}
+                  </>
+                ) : (
+                  clean
+                )}
+              </span>
+            </div>
+          );
+        }
+
+        // Question or short section heading
+        const isQuestion = line.endsWith('?') && line.length < 110;
+        const isShortHeading =
+          line.length < 48 &&
+          !line.endsWith('.') &&
+          !line.endsWith(':') &&
+          !/^[a-z]/.test(line);
+
+        if (isQuestion || isShortHeading) {
+          return (
+            <h5
+              key={idx}
+              className={`text-sm sm:text-base font-heading font-bold text-brand-navy flex items-center gap-2 ${
+                idx > 0 ? 'pt-3 border-t border-slate-200/70' : ''
+              }`}
+            >
+              <span className="w-1 h-4 rounded-full bg-brand-teal shrink-0" />
+              <span>{line}</span>
+            </h5>
+          );
+        }
+
+        // Labeled paragraph (e.g., "Injury: A fall on...", "Wear and tear: ...")
+        const colonIdx = line.indexOf(':');
+        const hasPrefixLabel =
+          colonIdx > 0 && colonIdx < 36 && !line.slice(0, colonIdx).includes('.');
+
+        return (
+          <p key={idx} className="text-xs sm:text-sm text-brand-text leading-relaxed">
+            {hasPrefixLabel ? (
+              <>
+                <strong className="font-semibold text-brand-navy">
+                  {line.slice(0, colonIdx + 1)}
+                </strong>
+                {line.slice(colonIdx + 1)}
+              </>
+            ) : (
+              line
+            )}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+
 export const ServiceDetail = () => {
   const { slug } = useParams();
   const [openFaq, setOpenFaq] = useState(null);
-  const [openCondition, setOpenCondition] = useState(null);
+  const [activeCondition, setActiveCondition] = useState(null);
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['serviceDetail', slug],
@@ -81,7 +165,7 @@ export const ServiceDetail = () => {
   const normalizedConditions = (service.conditionsTreated || [])
     .map((item) => {
       if (typeof item === 'string') {
-        return { name: item, description: '', images: [] };
+        return { name: item, description: '', images: [], subItems: [] };
       }
       if (item && typeof item === 'object') {
         const rawImages = [
@@ -90,18 +174,29 @@ export const ServiceDetail = () => {
         ]
           .map((u) => String(u || '').trim())
           .filter(Boolean);
+        const subItems = Array.isArray(item.subItems)
+          ? item.subItems
+              .filter((s) => s && typeof s === 'object')
+              .map((s) => ({
+                heading: s.heading || s.question || s.title || '',
+                content: s.content || s.answer || s.body || '',
+                imageUrl: s.imageUrl || s.image || '',
+              }))
+              .filter((s) => s.heading || s.content || s.imageUrl)
+          : [];
         return {
           name: item.name || item.title || '',
           description: item.description || item.writeUp || '',
           images: [...new Set(rawImages)],
+          subItems,
         };
       }
-      return { name: '', description: '', images: [] };
+      return { name: '', description: '', images: [], subItems: [] };
     })
     .filter((c) => c.name);
 
   const hasConditionDetails = normalizedConditions.some(
-    (c) => Boolean(c.description || c.images.length > 0)
+    (c) => Boolean(c.description || c.images.length > 0 || c.subItems.length > 0)
   );
 
   return (
@@ -192,89 +287,71 @@ export const ServiceDetail = () => {
 
               {normalizedConditions.length > 0 && (
                 hasConditionDetails ? (
-                  <div className="space-y-3">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {normalizedConditions.map((condition, idx) => {
-                      const isExpanded = openCondition === idx;
-                      const hasExtra = Boolean(condition.description || condition.images.length > 0);
+                      const hasExtra = Boolean(
+                        condition.description ||
+                          condition.images.length > 0 ||
+                          condition.subItems.length > 0
+                      );
+                      const totalImages =
+                        condition.images.length +
+                        condition.subItems.filter((s) => s.imageUrl).length;
+                      const previewText =
+                        condition.description ||
+                        condition.subItems[0]?.heading ||
+                        condition.subItems[0]?.content ||
+                        '';
+
                       return (
-                        <div
+                        <button
                           key={idx}
-                          className={`rounded-2xl bg-white border transition-colors shadow-subtle ${
-                            isExpanded ? 'border-brand-teal/50' : 'border-slate-200/80 hover:border-brand-teal/40'
+                          type="button"
+                          onClick={() => hasExtra && setActiveCondition(condition)}
+                          className={`text-left p-4 sm:p-5 rounded-2xl bg-white border border-slate-200/80 shadow-subtle transition-all flex flex-col justify-between gap-3 ${
+                            hasExtra
+                              ? 'hover:border-brand-teal/60 hover:shadow-card cursor-pointer group'
+                              : 'cursor-default'
                           }`}
                         >
-                          <button
-                            type="button"
-                            onClick={() => hasExtra && setOpenCondition(isExpanded ? null : idx)}
-                            className={`w-full text-left p-4 sm:px-5 sm:py-4 flex items-start justify-between gap-3 ${
-                              hasExtra ? 'cursor-pointer' : 'cursor-default'
-                            }`}
-                          >
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span className="w-2 h-2 rounded-full bg-brand-teal shrink-0" />
-                                <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug">
+                          <div className="space-y-2 w-full">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <span className="w-2 h-2 rounded-full bg-brand-teal mt-1.5 shrink-0" />
+                                <h4 className="text-sm sm:text-base font-heading font-bold text-brand-navy leading-snug group-hover:text-brand-teal-dark transition-colors">
                                   {condition.name}
                                 </h4>
-                                {condition.images.length > 0 && (
-                                  <span className="px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark text-[10px] font-bold">
-                                    {condition.images.length}{' '}
-                                    {condition.images.length === 1 ? 'image' : 'images'}
-                                  </span>
-                                )}
                               </div>
-                              {!isExpanded && condition.description && (
-                                <p className="text-xs sm:text-sm text-brand-muted leading-relaxed mt-1.5 pl-4 line-clamp-2">
-                                  {condition.description}
-                                </p>
+                              {totalImages > 0 && (
+                                <span className="px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark text-[10px] font-bold shrink-0">
+                                  {totalImages} {totalImages === 1 ? 'img' : 'imgs'}
+                                </span>
                               )}
                             </div>
 
-                            {hasExtra && (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-soft text-brand-teal-dark text-[11px] font-bold shrink-0 mt-0.5">
-                                <span>{isExpanded ? 'Hide' : 'Read Details'}</span>
-                                <ChevronDown
-                                  className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                                    isExpanded ? 'rotate-180' : ''
-                                  }`}
-                                />
-                              </span>
+                            {previewText && (
+                              <p className="text-xs sm:text-sm text-brand-muted leading-relaxed pl-4 line-clamp-2">
+                                {previewText}
+                              </p>
                             )}
-                          </button>
+                          </div>
 
-                          {isExpanded && hasExtra && (
-                            <div className="px-4 sm:px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
-                              {condition.images.length > 0 && (
-                                <div
-                                  className={`grid gap-3 ${
-                                    condition.images.length > 1
-                                      ? 'grid-cols-1 sm:grid-cols-2'
-                                      : 'grid-cols-1 max-w-md'
-                                  }`}
-                                >
-                                  {condition.images.map((imgSrc, imgIdx) => (
-                                    <div
-                                      key={imgIdx}
-                                      className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200/70 aspect-[16/10]"
-                                    >
-                                      <img
-                                        src={imgSrc}
-                                        alt={`${condition.name} ${imgIdx + 1}`}
-                                        loading="lazy"
-                                        className="w-full h-full object-cover object-center"
-                                      />
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                              {condition.description && (
-                                <p className="text-xs sm:text-sm text-brand-text leading-relaxed whitespace-pre-line pl-3 border-l-2 border-brand-teal/40">
-                                  {condition.description}
-                                </p>
-                              )}
+                          {hasExtra && (
+                            <div className="pl-4 flex items-center justify-between pt-2 border-t border-slate-100 w-full">
+                              <span className="text-[11px] font-semibold text-slate-400">
+                                {condition.subItems.length > 0
+                                  ? `${condition.subItems.length} detailed ${
+                                      condition.subItems.length === 1 ? 'section' : 'sections'
+                                    }`
+                                  : 'Clinical Guide'}
+                              </span>
+                              <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-teal-dark group-hover:translate-x-0.5 transition-transform">
+                                <span>View Details</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </span>
                             </div>
                           )}
-                        </div>
+                        </button>
                       );
                     })}
                   </div>
@@ -349,6 +426,102 @@ export const ServiceDetail = () => {
           </div>
         </div>
       </section>
+
+      {/* Condition Full-Detail Modal */}
+      {activeCondition && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+          onClick={() => setActiveCondition(null)}
+        >
+          <div
+            className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="px-6 py-4 sm:px-8 sm:py-5 bg-brand-navy-dark text-white flex items-center justify-between gap-4 shrink-0">
+              <div className="min-w-0">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#2DD4BF] block">
+                  {service.title}
+                </span>
+                <h3 className="text-lg sm:text-xl font-heading font-extrabold truncate mt-0.5">
+                  {activeCondition.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveCondition(null)}
+                className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
+                aria-label="Close condition details"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Scrollable Body */}
+            <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
+              {/* Top-Level Condition Images */}
+              {activeCondition.images.length > 0 && (
+                <div
+                  className={`grid gap-4 ${
+                    activeCondition.images.length > 1
+                      ? 'grid-cols-1 sm:grid-cols-2'
+                      : 'grid-cols-1'
+                  }`}
+                >
+                  {activeCondition.images.map((imgSrc, imgIdx) => (
+                    <div
+                      key={imgIdx}
+                      className="rounded-2xl overflow-hidden bg-slate-50 border border-slate-200/90 flex items-center justify-center max-h-72"
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${activeCondition.name} ${imgIdx + 1}`}
+                        className="w-full h-full max-h-72 object-contain"
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {/* General Condition Write-Up */}
+              {activeCondition.description && (
+                <div className="p-5 sm:p-6 rounded-2xl bg-brand-soft border border-slate-200/80">
+                  {renderFormattedClinicalText(activeCondition.description)}
+                </div>
+              )}
+
+              {/* Nested Sub-Sections (Image first, then Heading & Content) */}
+              {activeCondition.subItems?.length > 0 && (
+                <div className="space-y-5">
+                  {activeCondition.subItems.map((sub, subIdx) => (
+                    <div
+                      key={subIdx}
+                      className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-4"
+                    >
+                      {sub.imageUrl && (
+                        <div className="rounded-xl overflow-hidden bg-slate-50 border border-slate-200/80 flex items-center justify-center max-h-72">
+                          <img
+                            src={sub.imageUrl}
+                            alt={sub.heading || `${activeCondition.name} detail ${subIdx + 1}`}
+                            className="w-full h-full max-h-72 object-contain"
+                          />
+                        </div>
+                      )}
+                      {sub.heading && (
+                        <h4 className="text-base sm:text-lg font-heading font-bold text-brand-navy flex items-center gap-2">
+                          <span className="w-1.5 h-5 rounded-full bg-brand-teal shrink-0" />
+                          <span>{sub.heading}</span>
+                        </h4>
+                      )}
+                      {sub.content && renderFormattedClinicalText(sub.content)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -47,7 +47,7 @@ export const ServicesCMS = () => {
 
   const normalizeCondition = (item) => {
     if (typeof item === 'string') {
-      return { name: item, description: '', images: [] };
+      return { name: item, description: '', images: [], subItems: [] };
     }
     if (item && typeof item === 'object') {
       const rawImages = [
@@ -56,13 +56,23 @@ export const ServicesCMS = () => {
       ]
         .map((u) => String(u || '').trim())
         .filter(Boolean);
+      const subItems = Array.isArray(item.subItems)
+        ? item.subItems
+            .filter((s) => s && typeof s === 'object')
+            .map((s) => ({
+              heading: s.heading || s.question || s.title || '',
+              content: s.content || s.answer || s.body || '',
+              imageUrl: s.imageUrl || s.image || '',
+            }))
+        : [];
       return {
         name: item.name || item.title || '',
         description: item.description || item.writeUp || '',
         images: [...new Set(rawImages)],
+        subItems,
       };
     }
-    return { name: '', description: '', images: [] };
+    return { name: '', description: '', images: [], subItems: [] };
   };
 
   const [newConditionName, setNewConditionName] = useState('');
@@ -273,6 +283,50 @@ export const ServicesCMS = () => {
       );
     } catch (err) {
       error(err.response?.data?.message || 'Failed to upload condition image.');
+    } finally {
+      setUploadingConditionKey(null);
+    }
+  };
+
+  const handleSubItemImageUpload = async (e, condIdx, subIdx) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      error('Please select an image file (JPEG, PNG, WEBP).');
+      return;
+    }
+
+    const key = `sub-${condIdx}-${subIdx}`;
+    setUploadingConditionKey(key);
+    try {
+      const optimizedFile = await optimizeImageForUpload(file, 1200, 0.85);
+      const uploadData = new FormData();
+      uploadData.append('file', optimizedFile);
+      uploadData.append('folder', 'stride/services/conditions');
+
+      const res = await api.post('/admin/uploads', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrl = res.data?.url || res.data?.data?.url;
+      if (!uploadedUrl) throw new Error('Missing uploaded image URL');
+
+      setFormData((prev) => ({
+        ...prev,
+        conditionsTreated: prev.conditionsTreated.map((item, idx) => {
+          if (idx !== condIdx) return item;
+          const norm = normalizeCondition(item);
+          return {
+            ...norm,
+            subItems: norm.subItems.map((s, sIdx) =>
+              sIdx === subIdx ? { ...s, imageUrl: uploadedUrl } : s
+            ),
+          };
+        }),
+      }));
+      success('Sub-section image uploaded.');
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to upload sub-section image.');
     } finally {
       setUploadingConditionKey(null);
     }
@@ -511,7 +565,7 @@ export const ServicesCMS = () => {
             </div>
 
             {formData.conditionsTreated.length > 0 && (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+              <div className="grid grid-cols-1 gap-4 max-h-[540px] overflow-y-auto pr-1">
                 {formData.conditionsTreated.map((cond, i) => {
                   const normalized = normalizeCondition(cond);
                   return (
@@ -641,6 +695,169 @@ export const ServicesCMS = () => {
                             Add
                           </button>
                         </div>
+                      </div>
+
+                      {/* Sub-Sections (Image + Question/Heading + Content inside this Condition) */}
+                      <div className="pt-2 border-t border-slate-200/80 space-y-2.5">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[11px] font-bold uppercase tracking-wider text-brand-navy">
+                            Sub-Sections (Image + Question &amp; Content)
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const updated = formData.conditionsTreated.map((item, idx) => {
+                                if (idx !== i) return item;
+                                const norm = normalizeCondition(item);
+                                return {
+                                  ...norm,
+                                  subItems: [...norm.subItems, { heading: '', content: '', imageUrl: '' }],
+                                };
+                              });
+                              setFormData({ ...formData, conditionsTreated: updated });
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-teal-light text-brand-teal-dark hover:bg-brand-teal hover:text-white text-[11px] font-bold transition-colors"
+                          >
+                            <Plus className="w-3 h-3" />
+                            <span>Add Sub-Section</span>
+                          </button>
+                        </div>
+
+                        {normalized.subItems.length > 0 && (
+                          <div className="space-y-2.5">
+                            {normalized.subItems.map((sub, subIdx) => (
+                              <div
+                                key={subIdx}
+                                className="p-3 rounded-xl bg-white border border-slate-200 space-y-2"
+                              >
+                                <div className="flex items-center gap-2">
+                                  <input
+                                    type="text"
+                                    value={sub.heading}
+                                    onChange={(e) => {
+                                      const updated = formData.conditionsTreated.map((item, idx) => {
+                                        if (idx !== i) return item;
+                                        const norm = normalizeCondition(item);
+                                        return {
+                                          ...norm,
+                                          subItems: norm.subItems.map((s, k) =>
+                                            k === subIdx ? { ...s, heading: e.target.value } : s
+                                          ),
+                                        };
+                                      });
+                                      setFormData({ ...formData, conditionsTreated: updated });
+                                    }}
+                                    placeholder="Sub-heading / Question (e.g. What is the rotator cuff?)"
+                                    className="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-brand-navy focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = formData.conditionsTreated.map((item, idx) => {
+                                        if (idx !== i) return item;
+                                        const norm = normalizeCondition(item);
+                                        return {
+                                          ...norm,
+                                          subItems: norm.subItems.filter((_, k) => k !== subIdx),
+                                        };
+                                      });
+                                      setFormData({ ...formData, conditionsTreated: updated });
+                                    }}
+                                    className="p-1.5 rounded-lg text-red-500 hover:bg-red-50 shrink-0"
+                                    title="Remove sub-section"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+
+                                <div className="flex items-center gap-2">
+                                  {sub.imageUrl && (
+                                    <div className="relative w-12 h-10 rounded-lg overflow-hidden border border-slate-200 bg-slate-50 shrink-0">
+                                      <img
+                                        src={sub.imageUrl}
+                                        alt={sub.heading || 'Sub-section'}
+                                        className="w-full h-full object-cover"
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => {
+                                          const updated = formData.conditionsTreated.map((item, idx) => {
+                                            if (idx !== i) return item;
+                                            const norm = normalizeCondition(item);
+                                            return {
+                                              ...norm,
+                                              subItems: norm.subItems.map((s, k) =>
+                                                k === subIdx ? { ...s, imageUrl: '' } : s
+                                              ),
+                                            };
+                                          });
+                                          setFormData({ ...formData, conditionsTreated: updated });
+                                        }}
+                                        className="absolute top-0.5 right-0.5 w-3.5 h-3.5 rounded-full bg-slate-900/75 text-white flex items-center justify-center hover:bg-red-600"
+                                      >
+                                        <X className="w-2.5 h-2.5" />
+                                      </button>
+                                    </div>
+                                  )}
+                                  <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 hover:border-brand-teal/50 text-[11px] font-semibold text-brand-navy cursor-pointer shrink-0">
+                                    {uploadingConditionKey === `sub-${i}-${subIdx}` ? (
+                                      <Loader2 className="w-3 h-3 animate-spin text-brand-teal" />
+                                    ) : (
+                                      <Upload className="w-3 h-3 text-brand-teal" />
+                                    )}
+                                    <span>{sub.imageUrl ? 'Change Image' : 'Sub-Image'}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      onChange={(e) => handleSubItemImageUpload(e, i, subIdx)}
+                                      className="hidden"
+                                      disabled={uploadingConditionKey !== null}
+                                    />
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={sub.imageUrl}
+                                    onChange={(e) => {
+                                      const updated = formData.conditionsTreated.map((item, idx) => {
+                                        if (idx !== i) return item;
+                                        const norm = normalizeCondition(item);
+                                        return {
+                                          ...norm,
+                                          subItems: norm.subItems.map((s, k) =>
+                                            k === subIdx ? { ...s, imageUrl: e.target.value } : s
+                                          ),
+                                        };
+                                      });
+                                      setFormData({ ...formData, conditionsTreated: updated });
+                                    }}
+                                    placeholder="Or paste sub-section image URL..."
+                                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] text-slate-600"
+                                  />
+                                </div>
+
+                                <textarea
+                                  rows={3}
+                                  value={sub.content}
+                                  onChange={(e) => {
+                                    const updated = formData.conditionsTreated.map((item, idx) => {
+                                      if (idx !== i) return item;
+                                      const norm = normalizeCondition(item);
+                                      return {
+                                        ...norm,
+                                        subItems: norm.subItems.map((s, k) =>
+                                          k === subIdx ? { ...s, content: e.target.value } : s
+                                        ),
+                                      };
+                                    });
+                                    setFormData({ ...formData, conditionsTreated: updated });
+                                  }}
+                                  placeholder="Detailed content / answer for this sub-section..."
+                                  className="w-full px-2.5 py-2 rounded-lg border border-slate-200 text-xs text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                                />
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
