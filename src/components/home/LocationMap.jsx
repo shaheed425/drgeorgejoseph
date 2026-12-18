@@ -1,24 +1,30 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { MapPin, Clock, Phone, Mail, ExternalLink, Navigation } from 'lucide-react';
-import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
+import { getClinicLocations, DEFAULT_CONTACT_PHONE } from '../../config/locations';
 
 export const LocationMap = ({ settings = {} }) => {
+  const locations = getClinicLocations(settings);
   const [searchParams] = useSearchParams();
-  const [activeId, setActiveId] = useState(CLINIC_LOCATIONS[0].id);
+  const [activeId, setActiveId] = useState(locations[0].id);
 
   useEffect(() => {
     const locParam = searchParams.get('location');
-    if (locParam && CLINIC_LOCATIONS.some((l) => l.id === locParam)) {
+    if (locParam && locations.some((l) => l.id === locParam)) {
       setActiveId(locParam);
+    } else if (!locations.some((l) => l.id === activeId)) {
+      setActiveId(locations[0].id);
     }
-  }, [searchParams]);
+  }, [searchParams, locations, activeId]);
 
   const activeLocation =
-    CLINIC_LOCATIONS.find((l) => l.id === activeId) || CLINIC_LOCATIONS[0];
+    locations.find((l) => l.id === activeId) || locations[0];
 
-  const hours = settings.clinicHours || 'Monday – Saturday: 09:00 AM – 04:00 PM (OPD Consultation)';
-  const phone = settings.contactPhone || DEFAULT_CONTACT_PHONE;
+  const hours =
+    activeLocation.timings ||
+    settings.clinicHours ||
+    'Monday – Saturday: 09:00 AM – 04:00 PM (OPD Consultation)';
+  const phone = activeLocation.contactPhone || settings.contactPhone || DEFAULT_CONTACT_PHONE;
   const email = settings.contactEmail || 'contact@strideortho.com';
   const whatsapp = settings.whatsappNumber || '+919778771606';
   const prefill =
@@ -42,12 +48,13 @@ export const LocationMap = ({ settings = {} }) => {
               Visit Dr. George Joseph
             </h2>
             <p className="text-sm sm:text-base text-brand-muted leading-relaxed mb-6">
-              Consultations and surgical care are available across two centers — Father Muller Medical College, Mangalore and Concetta Hospital, Kinnigoli.
+              Consultations and surgical care are available across {locations.length}{' '}
+              {locations.length === 1 ? 'center' : 'centers'} — {locations.map((l) => l.name).join(' & ')}.
             </p>
 
             {/* Location Switcher Tabs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 w-full mb-5">
-              {CLINIC_LOCATIONS.map((loc) => {
+              {locations.map((loc) => {
                 const isSelected = loc.id === activeLocation.id;
                 return (
                   <button

@@ -152,6 +152,28 @@ export const BlogDetail = () => {
             dangerouslySetInnerHTML={{ __html: blog.content }}
           />
 
+          {/* Additional Article Images Gallery */}
+          {Array.isArray(blog.images) &&
+            blog.images.filter((img) => img && img !== (blog.featuredImage || blog.coverImage)).length > 0 && (
+              <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {blog.images
+                  .filter((img) => img && img !== (blog.featuredImage || blog.coverImage))
+                  .map((imgUrl, idx) => (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className="rounded-2xl overflow-hidden border border-slate-200/90 bg-slate-50 shadow-subtle aspect-[16/10]"
+                    >
+                      <img
+                        src={imgUrl}
+                        alt={`${blog.title} ${idx + 2}`}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+              </div>
+            )}
+
           {/* Tags */}
           {blog.tags?.length > 0 && (
             <div className="mt-12 pt-6 border-t border-slate-200 flex flex-wrap items-center gap-2">

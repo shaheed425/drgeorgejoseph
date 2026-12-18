@@ -46,6 +46,7 @@ export const BlogCMS = () => {
   const [selectedBlog, setSelectedBlog] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [uploadingImage, setUploadingImage] = useState(false);
+  const [newExtraImageUrl, setNewExtraImageUrl] = useState('');
 
   const [formData, setFormData] = useState({
     title: '',
@@ -53,6 +54,7 @@ export const BlogCMS = () => {
     summary: '',
     content: defaultArticleTemplate,
     featuredImage: '',
+    images: [],
     author: 'Dr. George Joseph',
     reviewedBy: 'Dr. George Joseph, MS Orthopaedics, Fellowship in Arthroscopy',
     readTime: '4 min read',
@@ -74,40 +76,52 @@ export const BlogCMS = () => {
   const categories = data?.categories || [];
 
   const handleImageUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
 
-    if (!file.type.startsWith('image/')) {
-      error('Please select a valid image file (PNG, JPG, WEBP).');
+    const validFiles = files.filter((f) => f.type.startsWith('image/'));
+    if (validFiles.length === 0) {
+      error('Please select valid image files (PNG, JPG, WEBP).');
       return;
     }
 
-    // 1. Instant zero-lag optimistic preview
-    const localPreview = URL.createObjectURL(file);
-    setFormData((prev) => ({ ...prev, featuredImage: localPreview }));
     setUploadingImage(true);
-
     try {
-      // 2. High-speed client-side optimization (< 30ms)
-      const optimizedFile = await optimizeImageForUpload(file);
+      const uploadedUrls = [];
+      for (const file of validFiles) {
+        const optimizedFile = await optimizeImageForUpload(file);
+        const uploadData = new FormData();
+        uploadData.append('file', optimizedFile);
+        uploadData.append('folder', 'stride/blog');
 
-      const uploadData = new FormData();
-      uploadData.append('file', optimizedFile);
-      uploadData.append('folder', 'stride/blog');
+        const res = await api.post('/admin/uploads', uploadData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        const uploadedUrl = res.data?.url || res.data?.data?.url;
+        if (uploadedUrl) {
+          uploadedUrls.push(uploadedUrl);
+        }
+      }
 
-      const res = await api.post('/admin/uploads', uploadData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      const uploadedUrl = res.data?.url || res.data?.data?.url;
-      if (uploadedUrl) {
-        URL.revokeObjectURL(localPreview);
-        setFormData((prev) => ({ ...prev, featuredImage: uploadedUrl }));
-        success('Article cover image uploaded successfully.');
+      if (uploadedUrls.length > 0) {
+        setFormData((prev) => {
+          const merged = [...new Set([...(prev.images || []), ...uploadedUrls])];
+          return {
+            ...prev,
+            featuredImage: prev.featuredImage || merged[0] || '',
+            images: merged,
+          };
+        });
+        success(
+          uploadedUrls.length > 1
+            ? `${uploadedUrls.length} article images uploaded.`
+            : 'Article image uploaded successfully.'
+        );
       } else {
         error('Upload succeeded but no image URL was returned.');
       }
     } catch (err) {
-      error(err.response?.data?.message || 'Failed to upload cover image.');
+      error(err.response?.data?.message || 'Failed to upload image.');
     } finally {
       setUploadingImage(false);
       if (e.target) e.target.value = '';
@@ -164,12 +178,14 @@ export const BlogCMS = () => {
   const resetForm = () => {
     setIsEditing(false);
     setSelectedBlog(null);
+    setNewExtraImageUrl('');
     setFormData({
       title: '',
       category: categories[0]?.name || 'Sports Injury Prevention',
       summary: '',
       content: defaultArticleTemplate,
       featuredImage: '',
+      images: [],
       author: 'Dr. George Joseph',
       reviewedBy: 'Dr. George Joseph, MS Orthopaedics, Fellowship in Arthroscopy',
       readTime: '4 min read',
@@ -183,12 +199,18 @@ export const BlogCMS = () => {
   const handleEdit = (blog) => {
     setSelectedBlog(blog);
     setIsEditing(true);
+    setNewExtraImageUrl('');
+    const existingImages = [
+      ...(Array.isArray(blog.images) ? blog.images : []),
+      blog.featuredImage || '',
+    ].filter(Boolean);
     setFormData({
       title: blog.title || '',
       category: blog.category || 'Sports Injury Prevention',
       summary: blog.summary || '',
       content: blog.content || defaultArticleTemplate,
-      featuredImage: blog.featuredImage || '',
+      featuredImage: blog.featuredImage || existingImages[0] || '',
+      images: [...new Set(existingImages)],
       author: blog.author || 'Dr. George Joseph',
       reviewedBy: blog.reviewedBy || 'Dr. George Joseph, MS Orthopaedics, Fellowship in Arthroscopy',
       readTime: blog.readTime || '4 min read',
@@ -214,11 +236,20 @@ export const BlogCMS = () => {
       return;
     }
 
+    const mergedImages = [
+      ...new Set([
+        ...(formData.featuredImage ? [formData.featuredImage.trim()] : []),
+        ...(Array.isArray(formData.images) ? formData.images.map((u) => u.trim()).filter(Boolean) : []),
+      ]),
+    ];
+
     const payload = {
       ...formData,
       title: formData.title.trim(),
       summary: formData.summary.trim(),
       content: formData.content.trim(),
+      featuredImage: formData.featuredImage?.trim() || mergedImages[0] || '',
+      images: mergedImages,
       tags: formData.tags
         ? formData.tags
             .split(',')
@@ -396,10 +427,10 @@ export const BlogCMS = () => {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy">
-                  Article Cover Image
+                  Article Images (Cover &amp; Multiple Gallery Photos)
                 </label>
                 <p className="text-[11px] text-brand-muted mt-0.5">
-                  Upload a high-resolution photograph (JPEG, PNG, WEBP) directly to Cloudinary or paste an image URL.
+                  Upload one or multiple high-resolution images (JPEG, PNG, WEBP) or paste image URLs.
                 </p>
               </div>
 
@@ -410,10 +441,11 @@ export const BlogCMS = () => {
                   : 'bg-brand-navy hover:bg-brand-navy-dark text-white'
               }`}>
                 <Upload className="w-3.5 h-3.5 text-brand-teal" />
-                <span>{uploadingImage ? 'Uploading to Cloudinary...' : 'Upload Image File'}</span>
+                <span>{uploadingImage ? 'Uploading to Cloudinary...' : 'Upload Images'}</span>
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp"
+                  multiple
                   className="hidden"
                   onChange={handleImageUpload}
                   disabled={uploadingImage}
@@ -421,54 +453,98 @@ export const BlogCMS = () => {
               </label>
             </div>
 
-            {/* Thumbnail Preview if Image Exists */}
-            {formData.featuredImage && (
-              <div className="relative rounded-2xl overflow-hidden border border-slate-200 bg-white p-3 flex items-center gap-4">
-                <img
-                  src={formData.featuredImage}
-                  alt="Preview"
-                  className="w-24 h-16 object-cover rounded-xl border border-slate-200 shadow-sm shrink-0"
-                  onError={(e) => {
-                    e.currentTarget.style.display = 'none';
-                  }}
-                />
-                <div className="flex-1 min-w-0">
-                  {uploadingImage ? (
-                    <span className="text-[11px] font-bold text-brand-teal flex items-center gap-1.5 animate-pulse">
-                      <div className="w-3.5 h-3.5 border-2 border-brand-teal border-t-transparent rounded-full animate-spin shrink-0" />
-                      <span>Optimizing & Syncing to Cloudinary...</span>
-                    </span>
-                  ) : (
-                    <span className="text-[11px] font-bold text-emerald-600 block flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Image Attached & Active</span>
-                    </span>
-                  )}
-                  <p className="text-xs text-brand-muted truncate mt-0.5">{formData.featuredImage}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, featuredImage: '' })}
-                  className="p-2 rounded-xl text-red-500 hover:bg-red-50 hover:text-red-700 transition-colors shrink-0"
-                  title="Remove image"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+            {/* Multiple Images Preview Grid */}
+            {(formData.images?.length > 0 || formData.featuredImage) && (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                {[
+                  ...new Set([
+                    ...(formData.featuredImage ? [formData.featuredImage] : []),
+                    ...(formData.images || []),
+                  ]),
+                ].map((imgUrl, idx) => {
+                  const isCover = imgUrl === formData.featuredImage || (idx === 0 && !formData.featuredImage);
+                  return (
+                    <div
+                      key={`${imgUrl}-${idx}`}
+                      className={`relative rounded-xl overflow-hidden border bg-white p-1.5 shadow-sm ${
+                        isCover ? 'border-brand-teal ring-2 ring-brand-teal/20' : 'border-slate-200'
+                      }`}
+                    >
+                      <div className="aspect-[16/10] rounded-lg overflow-hidden bg-slate-100">
+                        <img
+                          src={imgUrl}
+                          alt={`Article image ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex items-center justify-between gap-1 pt-1.5 px-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setFormData((prev) => ({ ...prev, featuredImage: imgUrl }))}
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md transition-colors ${
+                            isCover
+                              ? 'bg-brand-teal text-white'
+                              : 'bg-slate-100 text-slate-600 hover:bg-brand-teal-light hover:text-brand-teal-dark'
+                          }`}
+                        >
+                          {isCover ? 'Cover' : 'Set Cover'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const remaining = (formData.images || []).filter((u) => u !== imgUrl);
+                            setFormData((prev) => ({
+                              ...prev,
+                              images: remaining,
+                              featuredImage:
+                                prev.featuredImage === imgUrl ? remaining[0] || '' : prev.featuredImage,
+                            }));
+                          }}
+                          className="p-1 rounded-md text-red-500 hover:bg-red-50"
+                          title="Remove image"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
               <div className="sm:col-span-2">
                 <label className="block text-[11px] font-semibold text-slate-500 mb-1">
-                  Or Direct Image URL
+                  Add Image by URL
                 </label>
-                <input
-                  type="text"
-                  value={formData.featuredImage}
-                  onChange={(e) => setFormData({ ...formData, featuredImage: e.target.value })}
-                  placeholder="https://res.cloudinary.com/... or /blog-acl.jpg"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
-                />
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={newExtraImageUrl}
+                    onChange={(e) => setNewExtraImageUrl(e.target.value)}
+                    placeholder="https://res.cloudinary.com/... or /blog-acl.webp"
+                    className="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const val = newExtraImageUrl.trim();
+                      if (!val) return;
+                      setFormData((prev) => {
+                        const merged = [...new Set([...(prev.images || []), val])];
+                        return {
+                          ...prev,
+                          featuredImage: prev.featuredImage || merged[0] || '',
+                          images: merged,
+                        };
+                      });
+                      setNewExtraImageUrl('');
+                    }}
+                    className="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-brand-teal hover:text-white text-xs font-bold text-brand-navy transition-colors shrink-0"
+                  >
+                    + Add Image
+                  </button>
+                </div>
               </div>
 
               <div>

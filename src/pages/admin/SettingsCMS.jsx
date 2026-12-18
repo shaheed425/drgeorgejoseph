@@ -3,7 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { useAuth } from '../../context/AuthContext';
-import { Settings, Save, Globe, Phone, MapPin, ShieldAlert, KeyRound, Eye, EyeOff } from 'lucide-react';
+import { Settings, Save, Globe, Phone, MapPin, ShieldAlert, KeyRound, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import { CLINIC_LOCATIONS } from '../../config/locations';
 
 export const SettingsCMS = () => {
   const queryClient = useQueryClient();
@@ -29,6 +30,7 @@ export const SettingsCMS = () => {
     clinicLocationMapUrl: '',
     clinicEmbedMapUrl: '',
     clinicHours: '',
+    clinicLocations: CLINIC_LOCATIONS,
     footerText: '',
     seoTitle: '',
     seoDescription: '',
@@ -49,6 +51,10 @@ export const SettingsCMS = () => {
         clinicLocationMapUrl: data.clinicLocationMapUrl || '',
         clinicEmbedMapUrl: data.clinicEmbedMapUrl || '',
         clinicHours: data.clinicHours || '',
+        clinicLocations:
+          Array.isArray(data.clinicLocations) && data.clinicLocations.length > 0
+            ? data.clinicLocations
+            : CLINIC_LOCATIONS,
         footerText: data.footerText || '',
         seoTitle: data.seoTitle || '',
         seoDescription: data.seoDescription || '',
@@ -275,7 +281,7 @@ export const SettingsCMS = () => {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-brand-navy mb-1.5">
-              Clinic Consultation Hours
+              Default Clinic Consultation Hours
             </label>
             <input
               type="text"
@@ -283,6 +289,206 @@ export const SettingsCMS = () => {
               onChange={(e) => setFormData({ ...formData, clinicHours: e.target.value })}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"
             />
+          </div>
+
+          {/* Dynamic Multiple Consultation Locations */}
+          <div className="pt-4 border-t border-slate-100 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-heading font-bold text-brand-navy">
+                  Consultation Places, Timings &amp; Contact Numbers
+                </h3>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Add multiple hospital/clinic locations with individual timings, phone numbers, and Google Maps links.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    clinicLocations: [
+                      ...(prev.clinicLocations || []),
+                      {
+                        id: `loc-${Date.now()}`,
+                        name: '',
+                        address: '',
+                        timings: prev.clinicHours || 'Monday – Saturday: 09:00 AM – 04:00 PM',
+                        contactPhone: prev.contactPhone || '+91 97787 71606',
+                        mapUrl: '',
+                        embedUrl: '',
+                      },
+                    ],
+                  }))
+                }
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-teal hover:bg-brand-teal-dark text-white text-xs font-bold transition-colors shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Place</span>
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {(formData.clinicLocations || []).map((loc, idx) => (
+                <div
+                  key={loc.id || idx}
+                  className="p-4 sm:p-5 rounded-2xl bg-brand-soft/60 border border-slate-200/90 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-xs font-bold uppercase tracking-wider text-brand-teal-dark">
+                      Location #{idx + 1}
+                    </span>
+                    {(formData.clinicLocations || []).length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        Hospital / Clinic Name *
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.name || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, name: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="e.g. Father Muller Medical College, Mangalore"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        Contact Number
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.contactPhone || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, contactPhone: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="+91 97787 71606"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        Full Address
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.address || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, address: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="Full hospital / clinic address..."
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        OPD Timings
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.timings || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, timings: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="e.g. Mon, Wed, Fri: 09:00 AM – 01:00 PM"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        Google Maps Link (Directions)
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.mapUrl || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, mapUrl: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="https://maps.app.goo.gl/..."
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-brand-navy mb-1">
+                        Google Maps Embed URL (Optional — auto-generated if blank)
+                      </label>
+                      <input
+                        type="text"
+                        value={loc.embedUrl || ''}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setFormData((prev) => ({
+                            ...prev,
+                            clinicLocations: prev.clinicLocations.map((item, i) =>
+                              i === idx ? { ...item, embedUrl: val } : item
+                            ),
+                          }));
+                        }}
+                        placeholder="https://maps.google.com/maps?q=...&output=embed"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 

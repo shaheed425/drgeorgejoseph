@@ -65,21 +65,26 @@ export const ServicesCMS = () => {
               imageUrl: s.imageUrl || s.image || '',
             }))
         : [];
+      const rawYoutube = Array.isArray(item.youtubeUrls) ? item.youtubeUrls : [];
       return {
         name: item.name || item.title || '',
         description: item.description || item.writeUp || '',
         images: [...new Set(rawImages)],
+        youtubeUrls: [...new Set(rawYoutube.map((u) => String(u || '').trim()).filter(Boolean))],
         subItems,
       };
     }
-    return { name: '', description: '', images: [], subItems: [] };
+    return { name: '', description: '', images: [], youtubeUrls: [], subItems: [] };
   };
 
   const [newConditionName, setNewConditionName] = useState('');
   const [newConditionDesc, setNewConditionDesc] = useState('');
   const [newConditionImages, setNewConditionImages] = useState([]);
   const [newConditionImageUrlInput, setNewConditionImageUrlInput] = useState('');
+  const [newConditionYoutubeUrls, setNewConditionYoutubeUrls] = useState([]);
+  const [newConditionYoutubeInput, setNewConditionYoutubeInput] = useState('');
   const [editConditionUrlInputs, setEditConditionUrlInputs] = useState({});
+  const [editConditionYoutubeInputs, setEditConditionYoutubeInputs] = useState({});
   const [uploadingConditionKey, setUploadingConditionKey] = useState(null);
   const [newApproach, setNewApproach] = useState('');
   const [faqQ, setFaqQ] = useState('');
@@ -859,6 +864,77 @@ export const ServicesCMS = () => {
                           </div>
                         )}
                       </div>
+
+                      {/* YouTube Video URLs for this Condition */}
+                      <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-brand-navy block">
+                          YouTube Video URLs (Optional)
+                        </span>
+                        {normalized.youtubeUrls.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {normalized.youtubeUrls.map((ytUrl, ytIdx) => (
+                              <span
+                                key={`${ytUrl}-${ytIdx}`}
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium max-w-full"
+                              >
+                                <span className="truncate max-w-[220px]">{ytUrl}</span>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const updated = formData.conditionsTreated.map((item, idx) => {
+                                      if (idx !== i) return item;
+                                      const norm = normalizeCondition(item);
+                                      return {
+                                        ...norm,
+                                        youtubeUrls: norm.youtubeUrls.filter((_, k) => k !== ytIdx),
+                                      };
+                                    });
+                                    setFormData({ ...formData, conditionsTreated: updated });
+                                  }}
+                                  className="hover:text-red-900 shrink-0"
+                                  title="Remove YouTube video"
+                                >
+                                  <X className="w-3 h-3" />
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="flex items-center gap-1.5">
+                          <input
+                            type="url"
+                            value={editConditionYoutubeInputs[i] || ''}
+                            onChange={(e) =>
+                              setEditConditionYoutubeInputs((prev) => ({
+                                ...prev,
+                                [i]: e.target.value,
+                              }))
+                            }
+                            placeholder="Paste YouTube URL (https://youtube.com/watch?v=...)"
+                            className="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600 focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const ytVal = (editConditionYoutubeInputs[i] || '').trim();
+                              if (!ytVal) return;
+                              const updated = formData.conditionsTreated.map((item, idx) => {
+                                if (idx !== i) return item;
+                                const norm = normalizeCondition(item);
+                                return {
+                                  ...norm,
+                                  youtubeUrls: [...new Set([...norm.youtubeUrls, ytVal])],
+                                };
+                              });
+                              setFormData({ ...formData, conditionsTreated: updated });
+                              setEditConditionYoutubeInputs((prev) => ({ ...prev, [i]: '' }));
+                            }}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-red-600 hover:text-white text-[11px] font-semibold text-brand-navy transition-colors shrink-0"
+                          >
+                            + Add Video
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   );
                 })}
@@ -882,6 +958,10 @@ export const ServicesCMS = () => {
                       const combinedImages = extraUrl
                         ? [...new Set([...newConditionImages, extraUrl])]
                         : newConditionImages;
+                      const extraYt = newConditionYoutubeInput.trim();
+                      const combinedYt = extraYt
+                        ? [...new Set([...newConditionYoutubeUrls, extraYt])]
+                        : newConditionYoutubeUrls;
                       setFormData({
                         ...formData,
                         conditionsTreated: [
@@ -890,6 +970,7 @@ export const ServicesCMS = () => {
                             name: newConditionName.trim(),
                             description: newConditionDesc.trim(),
                             images: combinedImages,
+                            youtubeUrls: combinedYt,
                           },
                         ],
                       });
@@ -897,6 +978,8 @@ export const ServicesCMS = () => {
                       setNewConditionDesc('');
                       setNewConditionImages([]);
                       setNewConditionImageUrlInput('');
+                      setNewConditionYoutubeUrls([]);
+                      setNewConditionYoutubeInput('');
                     }
                   }}
                   className="px-4 py-2 rounded-lg bg-brand-navy hover:bg-brand-navy-dark text-white text-xs font-bold transition-colors shrink-0"
@@ -974,6 +1057,54 @@ export const ServicesCMS = () => {
                   >
                     + Add URL
                   </button>
+                </div>
+
+                {/* New Condition YouTube URLs */}
+                <div className="pt-1 space-y-1.5">
+                  {newConditionYoutubeUrls.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {newConditionYoutubeUrls.map((ytUrl, ytIdx) => (
+                        <span
+                          key={`${ytUrl}-${ytIdx}`}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-red-50 border border-red-200 text-red-700 text-[11px] font-medium"
+                        >
+                          <span className="truncate max-w-[200px]">{ytUrl}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setNewConditionYoutubeUrls((prev) =>
+                                prev.filter((_, k) => k !== ytIdx)
+                              )
+                            }
+                            className="hover:text-red-900"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="url"
+                      value={newConditionYoutubeInput}
+                      onChange={(e) => setNewConditionYoutubeInput(e.target.value)}
+                      placeholder="Optional YouTube video URL (https://youtube.com/watch?v=...)"
+                      className="flex-1 min-w-[180px] px-3 py-2 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-brand-teal/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const val = newConditionYoutubeInput.trim();
+                        if (!val) return;
+                        setNewConditionYoutubeUrls((prev) => [...new Set([...prev, val])]);
+                        setNewConditionYoutubeInput('');
+                      }}
+                      className="px-3 py-2 rounded-lg bg-slate-200 hover:bg-red-600 hover:text-white text-xs font-semibold text-brand-navy transition-colors shrink-0"
+                    >
+                      + Add Video
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

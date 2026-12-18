@@ -4,9 +4,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Calendar, Clock, MapPin, Send, CheckCircle2, AlertCircle, Phone, User, Mail } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
 import api from '../../api/client';
 import { useToast } from '../../context/ToastContext';
-import { CLINIC_LOCATIONS } from '../../config/locations';
+import { getClinicLocations } from '../../config/locations';
 
 const enquirySchema = z.object({
   fullName: z.string().min(2, 'Please enter your full name'),
@@ -27,9 +28,19 @@ export const ConsultationForm = ({ isModal = false, onClose }) => {
   const [searchParams] = useSearchParams();
   const { success, error } = useToast();
 
+  const { data: settings } = useQuery({
+    queryKey: ['publicSettings'],
+    queryFn: async () => {
+      const res = await api.get('/public/settings');
+      return res.data.settings || {};
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const clinicLocations = getClinicLocations(settings);
   const locationParam = searchParams.get('location');
-  const matchedLocation = CLINIC_LOCATIONS.find((loc) => loc.id === locationParam);
-  const defaultLocationName = matchedLocation ? matchedLocation.name : CLINIC_LOCATIONS[0].name;
+  const matchedLocation = clinicLocations.find((loc) => loc.id === locationParam);
+  const defaultLocationName = matchedLocation ? matchedLocation.name : clinicLocations[0].name;
 
   const {
     register,
@@ -249,7 +260,7 @@ export const ConsultationForm = ({ isModal = false, onClose }) => {
                     {...register('preferredLocation')}
                     className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 bg-brand-soft/50 text-sm text-brand-text focus:outline-none focus:ring-2 focus:ring-brand-teal/20 transition-all appearance-none"
                   >
-                    {CLINIC_LOCATIONS.map((loc) => (
+                    {clinicLocations.map((loc) => (
                       <option key={loc.id} value={loc.name}>
                         {loc.name}
                       </option>

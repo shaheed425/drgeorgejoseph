@@ -14,7 +14,7 @@ import {
 import api from '../../api/client';
 import StrideLogo from './StrideLogo';
 import SearchModal from './SearchModal';
-import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
+import { getClinicLocations, DEFAULT_CONTACT_PHONE } from '../../config/locations';
 import { buildConditionNavAndMap, getConditionTargetUrl } from '../../data/conditionsGuide';
 
 const navLinks = [
@@ -50,6 +50,7 @@ export const Navbar = () => {
 
   const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
   const telHref = `tel:${phone.replace(/\s+/g, '')}`;
+  const clinicLocations = getClinicLocations(settings);
   const { categories: conditionNavCategories } = buildConditionNavAndMap(settings?.conditionGuides);
 
   useEffect(() => {
@@ -199,7 +200,7 @@ export const Navbar = () => {
                     </div>
 
                     <div className="space-y-2">
-                      {CLINIC_LOCATIONS.map((loc) => (
+                      {clinicLocations.map((loc) => (
                         <div
                           key={loc.id}
                           className="p-2.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 transition-colors"

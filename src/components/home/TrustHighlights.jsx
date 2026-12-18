@@ -56,7 +56,7 @@ const getAspectImage = (item, idx) => {
     return '/highlights/ms-ortho.svg';
   }
   if (t.includes('isakos') || t.includes('fellowship') || b.includes('subspecialty') || ic === 'Activity' || idx === 1) {
-    return '/highlights/isakos.svg';
+    return '/isakos-logo.webp';
   }
   if (t.includes('fifa') || t.includes('sports medicine') || b.includes('sports science') || ic === 'ShieldCheck' || idx === 2) {
     return '/highlights/fifa.svg';
@@ -93,12 +93,22 @@ export const TrustHighlights = ({ highlights = defaultHighlights }) => {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4">
                   {/* Distinctive Aspect Graphic Badge Box */}
-                  <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-subtle group-hover:shadow-card transition-all duration-300 group-hover:scale-105">
+                  <div
+                    className={`rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-subtle group-hover:shadow-card transition-all duration-300 group-hover:scale-105 ${
+                      aspectImg === '/isakos-logo.webp'
+                        ? 'h-10 sm:h-12 px-2.5 py-1 bg-white border border-slate-200/80'
+                        : 'w-10 h-10 sm:w-12 sm:h-12'
+                    }`}
+                  >
                     {aspectImg ? (
                       <img
                         src={aspectImg}
                         alt={item.title}
-                        className="w-full h-full object-contain select-none"
+                        className={`${
+                          aspectImg === '/isakos-logo.webp'
+                            ? 'h-full w-auto max-w-[130px]'
+                            : 'w-full h-full'
+                        } object-contain select-none`}
                         loading="lazy"
                         decoding="async"
                       />

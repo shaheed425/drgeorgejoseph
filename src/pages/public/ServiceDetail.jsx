@@ -125,6 +125,29 @@ const toConditionSlug = (text) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 
+const getYouTubeEmbedUrl = (rawUrl) => {
+  if (!rawUrl) return null;
+  try {
+    const u = new URL(String(rawUrl).trim());
+    const host = u.hostname.replace(/^www\./, '').toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = u.pathname.replace(/^\//, '').split('/')[0];
+    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') {
+        videoId = u.searchParams.get('v') || '';
+      } else if (u.pathname.startsWith('/embed/')) {
+        videoId = u.pathname.split('/embed/')[1]?.split('/')[0] || '';
+      } else if (u.pathname.startsWith('/shorts/')) {
+        videoId = u.pathname.split('/shorts/')[1]?.split('/')[0] || '';
+      }
+    }
+    return videoId ? `https://www.youtube.com/embed/${videoId}` : null;
+  } catch {
+    return null;
+  }
+};
+
 export const ServiceDetail = () => {
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -280,19 +303,28 @@ export const ServiceDetail = () => {
               }))
               .filter((s) => s.heading || s.content || s.imageUrl)
           : [];
+        const rawYoutube = Array.isArray(item.youtubeUrls) ? item.youtubeUrls : [];
+        const youtubeUrls = [...new Set(rawYoutube.map((u) => String(u || '').trim()).filter(Boolean))];
         return {
           name: item.name || item.title || '',
           description: item.description || item.writeUp || '',
           images: [...new Set(rawImages)],
+          youtubeUrls,
           subItems,
         };
       }
-      return { name: '', description: '', images: [], subItems: [] };
+      return { name: '', description: '', images: [], youtubeUrls: [], subItems: [] };
     })
     .filter((c) => c.name);
 
   const hasConditionDetails = normalizedConditions.some(
-    (c) => Boolean(c.description || c.images.length > 0 || c.subItems.length > 0)
+    (c) =>
+      Boolean(
+        c.description ||
+          c.images.length > 0 ||
+          c.youtubeUrls.length > 0 ||
+          c.subItems.length > 0
+      )
   );
 
   return (
@@ -388,11 +420,13 @@ export const ServiceDetail = () => {
                       const hasExtra = Boolean(
                         condition.description ||
                           condition.images.length > 0 ||
+                          condition.youtubeUrls.length > 0 ||
                           condition.subItems.length > 0
                       );
                       const totalImages =
                         condition.images.length +
                         condition.subItems.filter((s) => s.imageUrl).length;
+                      const totalVideos = condition.youtubeUrls.length;
                       const previewText =
                         condition.description ||
                         condition.subItems[0]?.heading ||
@@ -418,11 +452,18 @@ export const ServiceDetail = () => {
                                   {condition.name}
                                 </h4>
                               </div>
-                              {totalImages > 0 && (
-                                <span className="px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark text-[10px] font-bold shrink-0">
-                                  {totalImages} {totalImages === 1 ? 'img' : 'imgs'}
-                                </span>
-                              )}
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                {totalImages > 0 && (
+                                  <span className="px-2 py-0.5 rounded-full bg-brand-teal-light text-brand-teal-dark text-[10px] font-bold">
+                                    {totalImages} {totalImages === 1 ? 'img' : 'imgs'}
+                                  </span>
+                                )}
+                                {totalVideos > 0 && (
+                                  <span className="px-2 py-0.5 rounded-full bg-red-50 text-red-600 border border-red-200 text-[10px] font-bold">
+                                    {totalVideos} {totalVideos === 1 ? 'video' : 'videos'}
+                                  </span>
+                                )}
+                              </div>
                             </div>
 
                             {previewText && (
@@ -612,6 +653,42 @@ export const ServiceDetail = () => {
                       {sub.content && renderFormattedClinicalText(sub.content)}
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* Embedded YouTube Videos for this Condition */}
+              {activeCondition.youtubeUrls?.length > 0 && (
+                <div className="space-y-3">
+                  <h4 className="text-sm font-heading font-bold uppercase tracking-wider text-brand-navy">
+                    Patient Education Videos
+                  </h4>
+                  <div
+                    className={`grid gap-4 ${
+                      activeCondition.youtubeUrls.length > 1
+                        ? 'grid-cols-1 sm:grid-cols-2'
+                        : 'grid-cols-1'
+                    }`}
+                  >
+                    {activeCondition.youtubeUrls.map((ytUrl, ytIdx) => {
+                      const embedUrl = getYouTubeEmbedUrl(ytUrl);
+                      if (!embedUrl) return null;
+                      return (
+                        <div
+                          key={`${ytUrl}-${ytIdx}`}
+                          className="rounded-2xl overflow-hidden border border-slate-200 bg-black aspect-video shadow-subtle"
+                        >
+                          <iframe
+                            src={embedUrl}
+                            title={`${activeCondition.name} Video ${ytIdx + 1}`}
+                            className="w-full h-full border-0"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                            loading="lazy"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>

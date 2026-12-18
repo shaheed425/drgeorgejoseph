@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import api from '../../api/client';
 import StrideLogo from './StrideLogo';
-import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
+import { getClinicLocations, DEFAULT_CONTACT_PHONE } from '../../config/locations';
 
 const navLinks = [
   { name: 'About Doctor', path: '/about' },
@@ -36,6 +36,7 @@ export const Footer = () => {
   const hours = settings?.clinicHours || 'Mon – Sat: 09:00 AM – 04:00 PM';
   const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
   const email = settings?.contactEmail || 'contact@strideortho.com';
+  const clinicLocations = getClinicLocations(settings);
   const defaultDescription =
     'Specialised orthopaedic trauma, arthroscopy, and sports surgery focused on joint preservation, biomechanical restoration, and patient-centered functional recovery.';
   const rawFooterText = settings?.footerText?.trim() || '';
@@ -125,7 +126,7 @@ export const Footer = () => {
                       Consultation Locations
                     </span>
                     <ul className="space-y-1 mt-0.5">
-                      {CLINIC_LOCATIONS.map((loc) => (
+                      {clinicLocations.map((loc) => (
                         <li key={loc.id}>
                           <a
                             href={loc.mapUrl}
