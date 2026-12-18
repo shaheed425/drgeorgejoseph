@@ -47,16 +47,16 @@ const defaultHighlights = [
 
 // Resolves dedicated high-resolution aspect artwork for each trust credential
 const getAspectImage = (item, idx) => {
-  if (item.image) return item.image;
   const t = (item.title || '').toLowerCase();
   const b = (item.badge || '').toLowerCase();
   const ic = typeof item.icon === 'string' ? item.icon : '';
 
-  if (t.includes('ms ortho') || b.includes('post graduate') || ic === 'GraduationCap' || idx === 0) {
-    return '/highlights/ms-ortho.svg';
-  }
   if (t.includes('isakos') || t.includes('fellowship') || b.includes('subspecialty') || ic === 'Activity' || idx === 1) {
     return '/isakos-logo.webp';
+  }
+  if (item.image) return item.image;
+  if (t.includes('ms ortho') || b.includes('post graduate') || ic === 'GraduationCap' || idx === 0) {
+    return '/highlights/ms-ortho.svg';
   }
   if (t.includes('fifa') || t.includes('sports medicine') || b.includes('sports science') || ic === 'ShieldCheck' || idx === 2) {
     return '/highlights/fifa.svg';
@@ -91,12 +91,12 @@ export const TrustHighlights = ({ highlights = defaultHighlights }) => {
                 key={idx}
                 className="group p-3.5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 shadow-subtle hover:border-brand-teal/30 hover:shadow-card transition-all duration-300 flex flex-col justify-between"
               >
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3 sm:mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
                   {/* Distinctive Aspect Graphic Badge Box */}
                   <div
                     className={`rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-subtle group-hover:shadow-card transition-all duration-300 group-hover:scale-105 ${
                       aspectImg === '/isakos-logo.webp'
-                        ? 'h-10 sm:h-12 px-2.5 py-1 bg-white border border-slate-200/80'
+                        ? 'h-10 sm:h-12 px-2.5 py-1 bg-white border border-slate-200/80 w-fit'
                         : 'w-10 h-10 sm:w-12 sm:h-12'
                     }`}
                   >
@@ -106,7 +106,7 @@ export const TrustHighlights = ({ highlights = defaultHighlights }) => {
                         alt={item.title}
                         className={`${
                           aspectImg === '/isakos-logo.webp'
-                            ? 'h-full w-auto max-w-[130px]'
+                            ? 'h-7 sm:h-8 w-auto'
                             : 'w-full h-full'
                         } object-contain select-none`}
                         loading="lazy"
