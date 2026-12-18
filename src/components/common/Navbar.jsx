@@ -15,7 +15,7 @@ import api from '../../api/client';
 import StrideLogo from './StrideLogo';
 import SearchModal from './SearchModal';
 import { CLINIC_LOCATIONS, DEFAULT_CONTACT_PHONE } from '../../config/locations';
-import { buildConditionNavAndMap } from '../../data/conditionsGuide';
+import { buildConditionNavAndMap, getConditionTargetUrl } from '../../data/conditionsGuide';
 
 const navLinks = [
   { name: 'Home', path: '/' },
@@ -359,7 +359,7 @@ export const Navbar = () => {
                                 {group.items.map((item) => (
                                   <Link
                                     key={item.slug || item.to}
-                                    to={item.to || `/conditions/${item.slug}`}
+                                    to={getConditionTargetUrl(item)}
                                     onClick={() => setOpenCategoryId(null)}
                                     className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
                                   >
@@ -451,7 +451,7 @@ export const Navbar = () => {
                               {group.items.map((item) => (
                                 <Link
                                   key={item.slug || item.to}
-                                  to={item.to || `/conditions/${item.slug}`}
+                                  to={getConditionTargetUrl(item)}
                                   onClick={() => setIsMobileOpen(false)}
                                   className="block px-2 py-1.5 rounded-lg text-xs text-slate-200 hover:text-white hover:bg-white/10"
                                 >

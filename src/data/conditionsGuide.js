@@ -912,6 +912,7 @@ export const buildConditionNavAndMap = (dynamicGuides) => {
     groupsMap.get(group).push({
       label: item.navLabel || item.title,
       slug: item.slug,
+      serviceSlug: item.serviceSlug || '',
     });
   });
 
@@ -933,4 +934,15 @@ export const buildConditionNavAndMap = (dynamicGuides) => {
     categories: [...dynamicCategories, ...STATIC_TAIL_CATEGORIES],
     detailMap,
   };
+};
+
+export const getConditionTargetUrl = (item) => {
+  if (!item) return '/services';
+  if (item.to) return item.to;
+  const serviceSlug =
+    item.serviceSlug || CONDITIONS_DETAIL_MAP[item.slug]?.serviceSlug || '';
+  if (serviceSlug && item.slug) {
+    return `/services/${serviceSlug}?condition=${encodeURIComponent(item.slug)}`;
+  }
+  return `/conditions/${item.slug}`;
 };

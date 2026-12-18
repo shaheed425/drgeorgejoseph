@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import api from '../../api/client';
 import SEO from '../../components/common/SEO';
 import ConsultationForm from '../../components/home/ConsultationForm';
 import { getServiceCoverImage } from '../../constants/serviceImages';
+import { buildConditionNavAndMap } from '../../data/conditionsGuide';
 import {
   Activity,
   Zap,
@@ -117,8 +118,16 @@ const renderFormattedClinicalText = (rawText) => {
   );
 };
 
+const toConditionSlug = (text) =>
+  String(text || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 export const ServiceDetail = () => {
   const { slug } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [openFaq, setOpenFaq] = useState(null);
   const [activeCondition, setActiveCondition] = useState(null);
 
@@ -130,8 +139,95 @@ export const ServiceDetail = () => {
     },
   });
 
+  const { data: settings } = useQuery({
+    queryKey: ['publicSettings'],
+    queryFn: async () => {
+      const res = await api.get('/public/settings');
+      return res.data.settings || {};
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
   const service = data?.service;
   const relatedServices = data?.relatedServices || [];
+  const requestedConditionSlug = searchParams.get('condition');
+
+  useEffect(() => {
+    if (!service || !requestedConditionSlug) return;
+    const targetSlug = toConditionSlug(requestedConditionSlug);
+    const list = (service.conditionsTreated || [])
+      .map((item) => {
+        if (typeof item === 'string') {
+          return { name: item, description: '', images: [], subItems: [] };
+        }
+        if (item && typeof item === 'object') {
+          const rawImages = [
+            ...(Array.isArray(item.images) ? item.images : []),
+            item.imageUrl || item.image || '',
+          ]
+            .map((u) => String(u || '').trim())
+            .filter(Boolean);
+          const subItems = Array.isArray(item.subItems)
+            ? item.subItems
+                .filter((s) => s && typeof s === 'object')
+                .map((s) => ({
+                  heading: s.heading || s.question || s.title || '',
+                  content: s.content || s.answer || s.body || '',
+                  imageUrl: s.imageUrl || s.image || '',
+                }))
+                .filter((s) => s.heading || s.content || s.imageUrl)
+            : [];
+          return {
+            name: item.name || item.title || '',
+            description: item.description || item.writeUp || '',
+            images: [...new Set(rawImages)],
+            subItems,
+          };
+        }
+        return null;
+      })
+      .filter((c) => c && c.name);
+
+    const matched = list.find((c) => {
+      const cSlug = toConditionSlug(c.name);
+      return (
+        cSlug === targetSlug ||
+        cSlug === `${targetSlug}s` ||
+        `${cSlug}s` === targetSlug ||
+        cSlug.includes(targetSlug) ||
+        targetSlug.includes(cSlug)
+      );
+    });
+
+    if (matched && (matched.description || matched.images.length > 0 || matched.subItems.length > 0)) {
+      setActiveCondition(matched);
+      return;
+    }
+
+    const { detailMap } = buildConditionNavAndMap(settings?.conditionGuides);
+    const fallbackGuide = detailMap[targetSlug];
+    if (fallbackGuide) {
+      setActiveCondition({
+        name: matched?.name || fallbackGuide.title,
+        description: fallbackGuide.subtitle || '',
+        images: (fallbackGuide.images || []).map((im) => im.src).filter(Boolean),
+        subItems: (fallbackGuide.sections || []).map((sec) => ({
+          heading: sec.heading,
+          content: sec.body,
+          imageUrl: '',
+        })),
+      });
+    }
+  }, [service, requestedConditionSlug, settings]);
+
+  const closeConditionModal = () => {
+    setActiveCondition(null);
+    if (searchParams.has('condition')) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete('condition');
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
 
   if (isLoading) {
     return (
@@ -431,7 +527,7 @@ export const ServiceDetail = () => {
       {activeCondition && (
         <div
           className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
-          onClick={() => setActiveCondition(null)}
+          onClick={closeConditionModal}
         >
           <div
             className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[88vh]"
@@ -449,7 +545,7 @@ export const ServiceDetail = () => {
               </div>
               <button
                 type="button"
-                onClick={() => setActiveCondition(null)}
+                onClick={closeConditionModal}
                 className="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors shrink-0"
                 aria-label="Close condition details"
               >
