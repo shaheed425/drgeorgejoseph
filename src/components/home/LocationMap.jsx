@@ -25,7 +25,7 @@ export const LocationMap = ({ settings = {} }) => {
     settings.clinicHours ||
     'Monday – Saturday: 09:00 AM – 04:00 PM (OPD Consultation)';
   const phone = activeLocation.contactPhone || settings.contactPhone || DEFAULT_CONTACT_PHONE;
-  const email = settings.contactEmail || 'contact@strideortho.com';
+  const email = settings.contactEmail || 'drgeorgeorthodoc@gmail.com';
   const whatsapp = settings.whatsappNumber || '+919778771606';
   const prefill =
     settings.whatsappPrefillMessage ||

@@ -238,7 +238,7 @@ export const Hero = () => {
                     MS Orthopedics, ISAKOS Fellow and Diploma in Foot Ball Medicine (FIFA)
                   </p>
                   <p className="text-[11px] text-slate-300 font-medium mt-1 leading-snug">
-                    Consultant Orthopaedic Surgeon & Specialist in Sports Injuries, Joint Replacement
+                    Consultant Orthopaedic Surgeon, Specialist in Sports Injuries and Joint Replacements
                   </p>
                 </div>
               </div>
@@ -393,7 +393,7 @@ export const Hero = () => {
                       MS Orthopedics, ISAKOS Fellow and Diploma in Foot Ball Medicine (FIFA)
                     </p>
                     <p className="text-[11px] text-slate-300 font-medium mt-1 leading-snug">
-                      Consultant Orthopaedic Surgeon &amp; Specialist in Sports Injuries, Joint Replacement
+                      Consultant Orthopaedic Surgeon, Specialist in Sports Injuries and Joint Replacements
                     </p>
                   </div>
 

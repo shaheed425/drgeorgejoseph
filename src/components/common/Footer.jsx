@@ -35,7 +35,7 @@ export const Footer = () => {
   const tagline = settings?.tagline || 'Guided care for every step forward.';
   const hours = settings?.clinicHours || 'Mon – Sat: 09:00 AM – 04:00 PM';
   const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
-  const email = settings?.contactEmail || 'contact@strideortho.com';
+  const email = settings?.contactEmail || 'drgeorgeorthodoc@gmail.com';
   const clinicLocations = getClinicLocations(settings);
   const defaultDescription =
     'Specialised orthopaedic trauma, arthroscopy, and sports surgery focused on joint preservation, biomechanical restoration, and patient-centered functional recovery.';

@@ -18,7 +18,7 @@ const lazyWithRetry = (importer) =>
       if (!hasRetried) {
         sessionStorage.setItem(key, '1');
         window.location.reload();
-        return new Promise(() => {});
+        return new Promise(() => { });
       }
       sessionStorage.removeItem(key);
       throw err;
