@@ -54,12 +54,12 @@ const getAspectImage = (item, idx) => {
   if (t.includes('isakos') || t.includes('fellowship') || b.includes('subspecialty') || ic === 'Activity' || idx === 1) {
     return '/isakos-logo.webp';
   }
+  if (t.includes('fifa') || t.includes('sports medicine') || b.includes('sports science') || ic === 'ShieldCheck' || idx === 2) {
+    return '/fifa-logo.webp';
+  }
   if (item.image) return item.image;
   if (t.includes('ms ortho') || b.includes('post graduate') || ic === 'GraduationCap' || idx === 0) {
     return '/highlights/ms-ortho.svg';
-  }
-  if (t.includes('fifa') || t.includes('sports medicine') || b.includes('sports science') || ic === 'ShieldCheck' || idx === 2) {
-    return '/highlights/fifa.svg';
   }
   if (t.includes('gold') || t.includes('medal') || b.includes('surgical technique') || ic === 'Award' || idx === 3) {
     return '/highlights/gold-medal.svg';
@@ -97,7 +97,9 @@ export const TrustHighlights = ({ highlights = defaultHighlights }) => {
                     className={`rounded-xl overflow-hidden flex items-center justify-center shrink-0 shadow-subtle group-hover:shadow-card transition-all duration-300 group-hover:scale-105 ${
                       aspectImg === '/isakos-logo.webp'
                         ? 'h-10 sm:h-12 px-2.5 py-1 bg-white border border-slate-200/80 w-fit'
-                        : 'w-10 h-10 sm:w-12 sm:h-12'
+                        : aspectImg === '/fifa-logo.webp'
+                          ? 'h-10 sm:h-12 px-2.5 py-1 bg-[#08449c] border border-blue-900/20 w-fit'
+                          : 'w-10 h-10 sm:w-12 sm:h-12'
                     }`}
                   >
                     {aspectImg ? (
@@ -105,7 +107,7 @@ export const TrustHighlights = ({ highlights = defaultHighlights }) => {
                         src={aspectImg}
                         alt={item.title}
                         className={`${
-                          aspectImg === '/isakos-logo.webp'
+                          aspectImg === '/isakos-logo.webp' || aspectImg === '/fifa-logo.webp'
                             ? 'h-7 sm:h-8 w-auto'
                             : 'w-full h-full'
                         } object-contain select-none`}

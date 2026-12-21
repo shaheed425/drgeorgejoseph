@@ -222,7 +222,7 @@ export const ServiceDetail = () => {
       );
     });
 
-    if (matched && (matched.description || matched.images.length > 0 || matched.subItems.length > 0)) {
+    if (matched && (matched.description || matched.images?.length > 0 || matched.youtubeUrls?.length > 0 || matched.subItems?.length > 0)) {
       setActiveCondition(matched);
       return;
     }
@@ -234,6 +234,7 @@ export const ServiceDetail = () => {
         name: matched?.name || fallbackGuide.title,
         description: fallbackGuide.subtitle || '',
         images: (fallbackGuide.images || []).map((im) => im.src).filter(Boolean),
+        youtubeUrls: [],
         subItems: (fallbackGuide.sections || []).map((sec) => ({
           heading: sec.heading,
           content: sec.body,
@@ -321,9 +322,9 @@ export const ServiceDetail = () => {
     (c) =>
       Boolean(
         c.description ||
-          c.images.length > 0 ||
-          c.youtubeUrls.length > 0 ||
-          c.subItems.length > 0
+          c.images?.length > 0 ||
+          c.youtubeUrls?.length > 0 ||
+          c.subItems?.length > 0
       )
   );
 
@@ -417,20 +418,22 @@ export const ServiceDetail = () => {
                 hasConditionDetails ? (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     {normalizedConditions.map((condition, idx) => {
+                      const imgs = condition.images || [];
+                      const subs = condition.subItems || [];
+                      const yts = condition.youtubeUrls || [];
                       const hasExtra = Boolean(
                         condition.description ||
-                          condition.images.length > 0 ||
-                          condition.youtubeUrls.length > 0 ||
-                          condition.subItems.length > 0
+                          imgs.length > 0 ||
+                          yts.length > 0 ||
+                          subs.length > 0
                       );
                       const totalImages =
-                        condition.images.length +
-                        condition.subItems.filter((s) => s.imageUrl).length;
-                      const totalVideos = condition.youtubeUrls.length;
+                        imgs.length + subs.filter((s) => s.imageUrl).length;
+                      const totalVideos = yts.length;
                       const previewText =
                         condition.description ||
-                        condition.subItems[0]?.heading ||
-                        condition.subItems[0]?.content ||
+                        subs[0]?.heading ||
+                        subs[0]?.content ||
                         '';
 
                       return (
@@ -476,9 +479,9 @@ export const ServiceDetail = () => {
                           {hasExtra && (
                             <div className="pl-4 flex items-center justify-between pt-2 border-t border-slate-100 w-full">
                               <span className="text-[11px] font-semibold text-slate-400">
-                                {condition.subItems.length > 0
-                                  ? `${condition.subItems.length} detailed ${
-                                      condition.subItems.length === 1 ? 'section' : 'sections'
+                                {subs.length > 0
+                                  ? `${subs.length} detailed ${
+                                      subs.length === 1 ? 'section' : 'sections'
                                     }`
                                   : 'Clinical Guide'}
                               </span>
@@ -597,7 +600,7 @@ export const ServiceDetail = () => {
             {/* Modal Scrollable Body */}
             <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
               {/* Top-Level Condition Images */}
-              {activeCondition.images.length > 0 && (
+              {activeCondition.images?.length > 0 && (
                 <div
                   className={`grid gap-4 ${
                     activeCondition.images.length > 1
