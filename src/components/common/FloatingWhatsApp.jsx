@@ -49,7 +49,7 @@ export const FloatingWhatsApp = ({
             <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
               <span className="font-heading font-semibold text-xs text-brand-navy">
-                STRIDE Orthopaedic Desk
+                Dr. George Joseph
               </span>
             </div>
             <button

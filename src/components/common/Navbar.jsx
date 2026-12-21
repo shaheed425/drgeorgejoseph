@@ -51,7 +51,10 @@ export const Navbar = () => {
   const phone = settings?.contactPhone || DEFAULT_CONTACT_PHONE;
   const telHref = `tel:${phone.replace(/\s+/g, '')}`;
   const clinicLocations = getClinicLocations(settings);
-  const { categories: conditionNavCategories } = buildConditionNavAndMap(settings?.conditionGuides);
+  const { categories: conditionNavCategories } = buildConditionNavAndMap(
+    settings?.conditionGuides,
+    settings?.topNavMenus
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -307,7 +310,19 @@ export const Navbar = () => {
                 const isOpen = openCategoryId === cat.id;
 
                 if (cat.to) {
-                  return (
+                  const isExt = cat.to.startsWith('http');
+                  return isExt ? (
+                    <a
+                      key={cat.id}
+                      href={cat.to}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setOpenCategoryId(null)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+                    >
+                      {cat.label}
+                    </a>
+                  ) : (
                     <Link
                       key={cat.id}
                       to={cat.to}
@@ -357,16 +372,31 @@ export const Navbar = () => {
                                 {group.title}
                               </span>
                               <div className="space-y-0.5">
-                                {group.items.map((item) => (
-                                  <Link
-                                    key={item.slug || item.to}
-                                    to={getConditionTargetUrl(item)}
-                                    onClick={() => setOpenCategoryId(null)}
-                                    className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
-                                  >
-                                    {item.label}
-                                  </Link>
-                                ))}
+                                {group.items.map((item) => {
+                                  const targetUrl = getConditionTargetUrl(item);
+                                  const isExt = targetUrl.startsWith('http');
+                                  return isExt ? (
+                                    <a
+                                      key={item.slug || item.to || item.label}
+                                      href={targetUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      onClick={() => setOpenCategoryId(null)}
+                                      className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                                    >
+                                      {item.label}
+                                    </a>
+                                  ) : (
+                                    <Link
+                                      key={item.slug || item.to || item.label}
+                                      to={targetUrl}
+                                      onClick={() => setOpenCategoryId(null)}
+                                      className="block px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
+                                    >
+                                      {item.label}
+                                    </Link>
+                                  );
+                                })}
                               </div>
                             </div>
                           ))}
@@ -482,7 +512,7 @@ export const Navbar = () => {
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block px-1">
                   Appointments & Locations
                 </span>
-                {CLINIC_LOCATIONS.map((loc) => (
+                {clinicLocations.map((loc) => (
                   <div
                     key={loc.id}
                     className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10 space-y-2"

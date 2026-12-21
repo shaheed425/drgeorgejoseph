@@ -45,6 +45,7 @@ const AdminDashboard = lazyWithRetry(() => import('./pages/admin/AdminDashboard'
 const ProfileCMS = lazyWithRetry(() => import('./pages/admin/ProfileCMS'));
 const ServicesCMS = lazyWithRetry(() => import('./pages/admin/ServicesCMS'));
 const ConditionGuidesCMS = lazyWithRetry(() => import('./pages/admin/ConditionGuidesCMS'));
+const TopNavCMS = lazyWithRetry(() => import('./pages/admin/TopNavCMS'));
 const BlogCMS = lazyWithRetry(() => import('./pages/admin/BlogCMS'));
 const TestimonialsCMS = lazyWithRetry(() => import('./pages/admin/TestimonialsCMS'));
 const GalleryCMS = lazyWithRetry(() => import('./pages/admin/GalleryCMS'));
@@ -195,6 +196,14 @@ export const App = () => {
             element={
               <Suspense fallback={<AdminContentLoader />}>
                 <ConditionGuidesCMS />
+              </Suspense>
+            }
+          />
+          <Route
+            path="top-nav"
+            element={
+              <Suspense fallback={<AdminContentLoader />}>
+                <TopNavCMS />
               </Suspense>
             }
           />

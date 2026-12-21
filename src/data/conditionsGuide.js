@@ -873,15 +873,23 @@ const STATIC_TAIL_CATEGORIES = CONDITION_NAV_CATEGORIES.filter((c) =>
   ['the-doctor', 'resources', 'appointments'].includes(c.id)
 );
 
-export const buildConditionNavAndMap = (dynamicGuides) => {
+export const getDefaultTopNavMenus = (dynamicGuides) => {
   if (!Array.isArray(dynamicGuides) || dynamicGuides.length === 0) {
-    return {
-      categories: CONDITION_NAV_CATEGORIES,
-      detailMap: CONDITIONS_DETAIL_MAP,
-    };
+    return CONDITION_NAV_CATEGORIES.map((cat) => ({
+      id: cat.id,
+      label: cat.label,
+      ...(cat.to ? { to: cat.to } : {}),
+      ...(cat.groups
+        ? {
+            groups: cat.groups.map((grp) => ({
+              title: grp.title,
+              items: grp.items.map((it) => ({ ...it })),
+            })),
+          }
+        : {}),
+    }));
   }
 
-  const detailMap = {};
   const categoryOrder = ['Sports Injuries', 'Joint Replacement', 'Other Conditions'];
   const categoryMap = new Map();
 
@@ -889,30 +897,13 @@ export const buildConditionNavAndMap = (dynamicGuides) => {
     if (!raw || !raw.slug || !raw.title) return;
     const category = (raw.category || 'Other Conditions').trim();
     const group = (raw.group || 'General').trim();
-    const item = {
-      slug: raw.slug,
-      title: raw.title,
-      category,
-      group,
-      serviceSlug: raw.serviceSlug || '',
-      subtitle: raw.subtitle || '',
-      images: Array.isArray(raw.images) ? raw.images.filter((im) => im && im.src) : [],
-      sections: Array.isArray(raw.sections) ? raw.sections.filter((s) => s && (s.heading || s.body)) : [],
-      highlights: Array.isArray(raw.highlights) ? raw.highlights.filter(Boolean) : [],
-    };
-    detailMap[item.slug] = item;
-
-    if (!categoryMap.has(category)) {
-      categoryMap.set(category, new Map());
-    }
+    if (!categoryMap.has(category)) categoryMap.set(category, new Map());
     const groupsMap = categoryMap.get(category);
-    if (!groupsMap.has(group)) {
-      groupsMap.set(group, []);
-    }
+    if (!groupsMap.has(group)) groupsMap.set(group, []);
     groupsMap.get(group).push({
-      label: item.navLabel || item.title,
-      slug: item.slug,
-      serviceSlug: item.serviceSlug || '',
+      label: raw.navLabel || raw.title,
+      slug: raw.slug,
+      ...(raw.serviceSlug ? { serviceSlug: raw.serviceSlug } : {}),
     });
   });
 
@@ -930,8 +921,83 @@ export const buildConditionNavAndMap = (dynamicGuides) => {
     })),
   }));
 
+  return [
+    ...dynamicCategories,
+    ...STATIC_TAIL_CATEGORIES.map((cat) => ({
+      id: cat.id,
+      label: cat.label,
+      ...(cat.to ? { to: cat.to } : {}),
+      ...(cat.groups
+        ? {
+            groups: cat.groups.map((grp) => ({
+              title: grp.title,
+              items: grp.items.map((it) => ({ ...it })),
+            })),
+          }
+        : {}),
+    })),
+  ];
+};
+
+export const buildConditionNavAndMap = (dynamicGuides, customTopNavMenus) => {
+  const detailMap = {};
+
+  if (!Array.isArray(dynamicGuides) || dynamicGuides.length === 0) {
+    Object.assign(detailMap, CONDITIONS_DETAIL_MAP);
+  } else {
+    dynamicGuides.forEach((raw) => {
+      if (!raw || !raw.slug || !raw.title) return;
+      const category = (raw.category || 'Other Conditions').trim();
+      const group = (raw.group || 'General').trim();
+      detailMap[raw.slug] = {
+        slug: raw.slug,
+        title: raw.title,
+        category,
+        group,
+        serviceSlug: raw.serviceSlug || '',
+        subtitle: raw.subtitle || '',
+        images: Array.isArray(raw.images) ? raw.images.filter((im) => im && im.src) : [],
+        sections: Array.isArray(raw.sections) ? raw.sections.filter((s) => s && (s.heading || s.body)) : [],
+        highlights: Array.isArray(raw.highlights) ? raw.highlights.filter(Boolean) : [],
+      };
+    });
+  }
+
+  if (Array.isArray(customTopNavMenus) && customTopNavMenus.length > 0) {
+    const normalizedCategories = customTopNavMenus
+      .filter((cat) => cat && cat.label)
+      .map((cat) => {
+        const groups = Array.isArray(cat.groups)
+          ? cat.groups
+              .filter((g) => g && g.title)
+              .map((g) => ({
+                title: g.title,
+                items: Array.isArray(g.items)
+                  ? g.items.filter((it) => it && it.label && (it.slug || it.to))
+                  : [],
+              }))
+              .filter((g) => g.items.length > 0)
+          : [];
+
+        return {
+          id:
+            cat.id ||
+            String(cat.label)
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, '-'),
+          label: cat.label,
+          ...(groups.length > 0 ? { groups } : { to: cat.to || '/contact#consultation' }),
+        };
+      });
+
+    return {
+      categories: normalizedCategories,
+      detailMap,
+    };
+  }
+
   return {
-    categories: [...dynamicCategories, ...STATIC_TAIL_CATEGORIES],
+    categories: getDefaultTopNavMenus(dynamicGuides),
     detailMap,
   };
 };

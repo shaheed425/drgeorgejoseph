@@ -17,6 +17,7 @@ import {
   X,
   ExternalLink,
   Stethoscope,
+  ListTree,
 } from 'lucide-react';
 
 const navItems = [
@@ -25,6 +26,7 @@ const navItems = [
   { name: 'Profile & Timeline', path: '/dr-portal/profile', icon: User },
   { name: 'Services', path: '/dr-portal/services', icon: Activity },
   { name: 'Condition Guides', path: '/dr-portal/condition-guides', icon: Stethoscope },
+  { name: 'Top Menu & Nav', path: '/dr-portal/top-nav', icon: ListTree },
   { name: 'Health Blog', path: '/dr-portal/blogs', icon: FileText },
   { name: 'Awards & Research', path: '/dr-portal/research', icon: Award },
   { name: 'Gallery', path: '/dr-portal/gallery', icon: ImageIcon },
