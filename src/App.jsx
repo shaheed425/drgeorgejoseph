@@ -9,32 +9,48 @@ import Footer from './components/common/Footer';
 import FloatingWhatsApp from './components/common/FloatingWhatsApp';
 import ScrollToTop from './components/common/ScrollToTop';
 
+// Auto-reload once if a lazy chunk hash is stale after a new build/deploy
+const lazyWithRetry = (importer) =>
+  lazy(() =>
+    importer().catch((err) => {
+      const key = 'stride_chunk_retry';
+      const hasRetried = sessionStorage.getItem(key);
+      if (!hasRetried) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+      sessionStorage.removeItem(key);
+      throw err;
+    })
+  );
+
 // Public Pages (Home eager for instant FCP; secondary routes code-split)
 import Home from './pages/public/Home';
-const About = lazy(() => import('./pages/public/About'));
-const Services = lazy(() => import('./pages/public/Services'));
-const ServiceDetail = lazy(() => import('./pages/public/ServiceDetail'));
-const ConditionDetail = lazy(() => import('./pages/public/ConditionDetail'));
-const Research = lazy(() => import('./pages/public/Research'));
-const Blog = lazy(() => import('./pages/public/Blog'));
-const BlogDetail = lazy(() => import('./pages/public/BlogDetail'));
-const Gallery = lazy(() => import('./pages/public/Gallery'));
-const Contact = lazy(() => import('./pages/public/Contact'));
-const NotFound = lazy(() => import('./pages/public/NotFound'));
+const About = lazyWithRetry(() => import('./pages/public/About'));
+const Services = lazyWithRetry(() => import('./pages/public/Services'));
+const ServiceDetail = lazyWithRetry(() => import('./pages/public/ServiceDetail'));
+const ConditionDetail = lazyWithRetry(() => import('./pages/public/ConditionDetail'));
+const Research = lazyWithRetry(() => import('./pages/public/Research'));
+const Blog = lazyWithRetry(() => import('./pages/public/Blog'));
+const BlogDetail = lazyWithRetry(() => import('./pages/public/BlogDetail'));
+const Gallery = lazyWithRetry(() => import('./pages/public/Gallery'));
+const Contact = lazyWithRetry(() => import('./pages/public/Contact'));
+const NotFound = lazyWithRetry(() => import('./pages/public/NotFound'));
 
 // Admin CMS Pages (Code-split for maximum public site speed & zero lag)
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin'));
-const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
-const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'));
-const ProfileCMS = lazy(() => import('./pages/admin/ProfileCMS'));
-const ServicesCMS = lazy(() => import('./pages/admin/ServicesCMS'));
-const ConditionGuidesCMS = lazy(() => import('./pages/admin/ConditionGuidesCMS'));
-const BlogCMS = lazy(() => import('./pages/admin/BlogCMS'));
-const TestimonialsCMS = lazy(() => import('./pages/admin/TestimonialsCMS'));
-const GalleryCMS = lazy(() => import('./pages/admin/GalleryCMS'));
-const ResearchCMS = lazy(() => import('./pages/admin/ResearchCMS'));
-const EnquiryCRM = lazy(() => import('./pages/admin/EnquiryCRM'));
-const SettingsCMS = lazy(() => import('./pages/admin/SettingsCMS'));
+const AdminLogin = lazyWithRetry(() => import('./pages/admin/AdminLogin'));
+const AdminLayout = lazyWithRetry(() => import('./pages/admin/AdminLayout'));
+const AdminDashboard = lazyWithRetry(() => import('./pages/admin/AdminDashboard'));
+const ProfileCMS = lazyWithRetry(() => import('./pages/admin/ProfileCMS'));
+const ServicesCMS = lazyWithRetry(() => import('./pages/admin/ServicesCMS'));
+const ConditionGuidesCMS = lazyWithRetry(() => import('./pages/admin/ConditionGuidesCMS'));
+const BlogCMS = lazyWithRetry(() => import('./pages/admin/BlogCMS'));
+const TestimonialsCMS = lazyWithRetry(() => import('./pages/admin/TestimonialsCMS'));
+const GalleryCMS = lazyWithRetry(() => import('./pages/admin/GalleryCMS'));
+const ResearchCMS = lazyWithRetry(() => import('./pages/admin/ResearchCMS'));
+const EnquiryCRM = lazyWithRetry(() => import('./pages/admin/EnquiryCRM'));
+const SettingsCMS = lazyWithRetry(() => import('./pages/admin/SettingsCMS'));
 
 // Minimal Suspense Loader (for dark Admin Login screen)
 const AdminLoader = () => (
